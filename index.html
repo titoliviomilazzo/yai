@@ -3,80 +3,91 @@
 <head>
 <meta charset="utf-8">
 <title>Deom AI</title>
-<meta name="claude:search" content="덤 AI (Deom AI) helps a small food shop share leftover food as deom, a Korean custom of giving a little extra. The owner types what is left, confirms each food, and gets suggestions checked by code. It also has a daily leftover log, a ten-question trick test and saved example runs. Yellow Korean market stall look, in Korean and English.">
+<meta name="claude:search" content="덤 AI (Deom AI) helps a small food shop share leftover food as deom, a Korean custom of giving a little extra. The owner types what is left, confirms each food, and gets suggestions checked by code. It also has a daily leftover log, a ten-question trick test and saved example runs. Leaf green with top-down plates of Korean side dishes and yellow market signs, in English and Korean.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fffdf6,#1f0f22);--ink:light-dark(#2b1230,#fdf3dc);--soft:light-dark(#6a5270,#cdb9cf);
---field:light-dark(#ffd23f,#4a2350);--fieldink:light-dark(#2b1230,#ffe07a);
---card:light-dark(#fff,#2f1a33);--line:light-dark(#d9cbb0,#5d4163);
---red:light-dark(#c9271b,#ff8a75);--btn:#c9271b;--ok:light-dark(#2f6b2a,#9bd88f)}
+--bg:light-dark(#fff,#11241b);--ink:light-dark(#17231c,#f1f5ec);--soft:light-dark(#55625a,#a9baae);--line:light-dark(#cbd3cc,#3b5546);
+--leaf:#1d4a35;--sign:#ffd21f;--signink:#17231c;--btn:light-dark(#1d4a35,#ffd21f);--btnink:light-dark(#fff,#17231c);
+--red:light-dark(#c01c14,#ff9583);--redbg:light-dark(#ffe9e4,#4a1c17);--ok:light-dark(#21683a,#9ddb98)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-.awning{height:44px;background:repeating-linear-gradient(90deg,#c9271b 0 36px,#fff 36px 72px);-webkit-mask:radial-gradient(18px 18px at 18px 26px,#000 98%,#0000) 0 0/36px 44px,linear-gradient(#000 0 0) 0 0/100% 26px no-repeat;mask:radial-gradient(18px 18px at 18px 26px,#000 98%,#0000) 0 0/36px 44px,linear-gradient(#000 0 0) 0 0/100% 26px no-repeat}
-header{background:var(--field);color:var(--fieldink)}
-.wrap{max-width:880px;margin:auto;padding-inline:max(16px,4vw)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:end}
-.top>div{padding-block:20px 24px}
-h1{font:400 clamp(40px,8vw,56px)/1.05 Jua,sans-serif;margin:0 0 8px}
-h2{font:400 26px/1.2 Jua,sans-serif;margin:0 0 6px}
-h3{font:400 20px/1.3 Jua,sans-serif;margin:0}
-p{margin:0 0 10px}.small{font-size:14px;color:var(--soft)}
-header svg{display:block;width:100%}
-nav{display:flex;flex-wrap:wrap;gap:4px;background:var(--ink)}
-nav .wrap{display:flex;flex-wrap:wrap;gap:4px;width:100%}
-nav button{background:none;color:var(--bg);border:0;border-radius:0;padding:0 14px}
-nav button[aria-current=page]{background:var(--field);color:var(--fieldink)}
-nav .lang{margin-inline-start:auto}
-button{min-height:44px;font:500 16px/1.2 inherit;font-family:inherit;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
-button:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-textarea,input[type=text],input[type=password],input[type=number],input[type=date],select{width:100%;min-height:44px;font:16px/1.5 inherit;font-family:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-input[type=checkbox]{width:22px;height:22px;accent-color:#c9271b;flex:none;margin:0}
-label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
-label.f{display:block;font-size:14px;font-weight:500}
-main{padding-block:28px 64px}
-section{margin-bottom:32px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:16px}
-.card.ready{border-color:var(--ok)}.card.stop{border-color:var(--red)}
-.three{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
-.status{font-weight:700;margin:8px 0 0}.ready .status,.good{color:var(--ok)}.stop .status,.bad{color:var(--red)}
-.note{background:var(--field);color:var(--fieldink);border-radius:12px;padding:14px 16px;margin:12px 0}
-.say{font:400 20px/1.4 Jua,sans-serif;margin:8px 0 2px}
-dl{margin:8px 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px}dt{color:var(--soft);font-size:14px}dd{margin:0}
-.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0}
-.bar i{display:block;height:28px;background:var(--btn);border-radius:4px;min-width:2px}
-.big{min-height:52px;font-size:18px;padding-inline:28px}
-.list{display:grid;gap:10px;margin:14px 0}
-.list .card{padding:12px 16px}.list .card p{margin:4px 0 0}.list .card p:empty{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:auto;padding-inline:max(20px,4vw)}
+header{background:var(--leaf);color:#fff;display:flex;align-items:center}
+header .wrap{width:100%;padding-block:12px}
+h1,h2,h3,.say,.score{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400}
+h1{font-size:24px;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,6vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h3{font-size:24px;line-height:1.2;margin:0}
+p{margin:0 0 10px}.small{font-size:15px;color:var(--soft)}
+#art,#tag{display:none}
+.home header{height:min(42vh,340px);flex-direction:column;align-items:stretch}
+.home #art{display:block;width:100%;flex:1 1 0;min-height:0}
+.home header .wrap{padding-block:12px}
+.home h1{font-size:34px}.home #tag{display:block;margin:2px 0 0;font-size:16px}
+nav .wrap{display:flex;flex-wrap:wrap;padding-block:4px}
+nav button{background:none;color:var(--ink);border:0;padding:0;margin-inline-end:22px;font-size:16px}
+nav button[aria-current=page]{text-decoration:underline;text-decoration-thickness:4px;text-decoration-color:var(--sign);text-underline-offset:6px;font-weight:700}
+nav .lang{margin-inline:auto 0}
+.menu{flex-basis:100%;display:flex;flex-wrap:wrap;border-top:1px solid var(--line)}
+main{padding-block:20px 72px}
+section{margin-bottom:44px}
+button{min-height:46px;font:500 16px/1.2 "IBM Plex Sans KR","Malgun Gothic",sans-serif;padding:8px 18px;border-radius:4px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.main{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:700}
+button:hover:not(:disabled):not(.main){background:light-dark(#edf1ec,#1d3a2b)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.big{min-height:58px;font-size:19px;padding-inline:32px;flex:1 1 180px}
+button.link,button.link:hover:not(:disabled):not(.main){border:0;background:none;padding:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+:focus-visible{outline:3px solid var(--sign);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+textarea,input[type=text],input[type=password],input[type=number],input[type=date]{width:100%;min-height:46px;font:17px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;padding:8px 0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink)}
+#food{font-size:22px;line-height:1.4;font-weight:500;resize:vertical}#v2{font-size:16px}
+#read,#suggest,#mic{width:100%;margin-top:10px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--btn);flex:none;margin:0}
+label.tick{display:flex;gap:12px;align-items:center;min-height:46px}
+label.f{display:block;font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:26px 32px;margin-top:16px}
+.card{border-top:2px solid var(--ink);padding-top:12px}
+.card.stop h3{color:var(--red)}.card.ready h3{color:var(--ok)}
+.three{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-block:8px}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:500}
+.note{background:var(--sign);color:var(--signink);padding:14px 18px;margin:16px 0}
+.list{margin:18px 0}.list .card{border-top:1px solid var(--line);padding:14px 0}.list .card:last-child{border-bottom:1px solid var(--line)}
+.list .card p{margin:4px 0 0}.list .card p:empty{display:none}
 .food{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
-.pair{display:flex;gap:8px}
-button.link{border:0;background:none;padding:0;color:var(--soft);text-decoration:underline;font-size:14px}
-.menu{flex-basis:100%;display:flex;flex-wrap:wrap}
-.score{font:400 40px/1 Jua,sans-serif}
-pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;margin:8px 0}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) 120px}nav button{padding:0 10px;font-size:15px}}
+.food h3{font-size:28px}.pair{display:flex;gap:8px}.pair button{min-width:72px}
+.gift{border:0;padding:0;margin-top:8px}.gift h2{margin-bottom:4px}
+.say{background:var(--sign);color:var(--signink);font-size:clamp(28px,6vw,40px);line-height:1.2;padding:22px 20px 24px;margin:16px 0 8px;text-wrap:balance}
+.slip{white-space:pre-line;font:700 18px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif}.addo{display:flex;gap:14px;align-items:end;margin-top:8px}.addo label{flex:1}.addo button{flex:none}.how{margin-bottom:22px}.how .chip{flex:1}
+.chip{min-height:44px;padding-inline:14px}.who{margin:20px 0}.who.card{padding-top:16px}
+.alarm{font-weight:700;font-size:19px;background:var(--redbg);padding:14px 18px;margin:14px 0}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:12px;align-items:center;margin:10px 0}
+.bar i{display:block;height:34px;background:var(--btn);min-width:2px}
+.bar b{font-size:22px}.score{font-size:64px;line-height:1}
+pre{white-space:pre-wrap;font:15px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;margin:8px 0}
+@media(max-width:480px){.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+@media(min-width:900px){
+.home{display:grid;grid-template:auto 1fr/46% 1fr;min-height:100vh}
+.home header{grid-row:1/3;height:100vh;position:sticky;top:0}.home header .wrap{padding:22px 40px 28px;margin:0}
+.home h1{font-size:60px}.home #tag{font-size:19px}
+.home nav .wrap,.home main{width:100%;max-width:640px;padding-inline:48px}.home main{align-self:center}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}
 </style>
 </head>
-<body>
+<body class="home">
 <header>
-  <div class="awning"></div>
-  <div class="wrap top">
-    <div><h1 id="title">Deom AI</h1><p id="tag">Share leftover food as a little extra, before it is wasted.</p></div>
-    <svg viewBox="0 0 300 150" role="img" aria-label="Tubs of side dishes and one little extra">
-      <path d="M0 118H300V150H0Z" fill="#7a3b1d"/><path d="M0 118H300V126H0Z" fill="#a8582c"/>
-      <g id="tubs">
-        <path d="M14 78H92L86 118H20Z" fill="#fff"/><path d="M70 78H92L86 118H66Z" fill="#e4dccb"/><path d="M18 78Q28 52 44 64Q56 46 66 62Q82 54 88 78Z" fill="#3f7d34"/><path d="M30 78Q40 62 54 72Q66 60 76 78Z" fill="#5d9c4b"/>
-        <path d="M104 78H182L176 118H110Z" fill="#fff"/><path d="M160 78H182L176 118H156Z" fill="#e4dccb"/><path d="M108 78Q120 56 134 66Q148 48 160 64Q174 58 178 78Z" fill="#c9271b"/><path d="M122 78Q134 62 146 72Q158 62 166 78Z" fill="#e8543a"/>
-      </g>
-      <g><path d="M204 46H276L270 84H210Z" fill="#fff"/><path d="M254 46H276L270 84H250Z" fill="#e4dccb"/><path d="M208 46Q220 24 234 34Q250 18 260 34Q270 30 272 46Z" fill="#f6b73c"/><path d="M196 104Q206 82 240 84Q276 82 288 100L300 96V122H236Q206 124 196 104Z" fill="#f0b48a"/><path d="M210 106Q238 100 266 108" stroke="#c98459" stroke-width="3" fill="none"/></g>
-    </svg>
-  </div>
+<svg id="art" viewBox="0 0 600 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Three plates of Korean side dishes and one small extra dish">
+<defs><path id="lf" d="M0 -44C26 -30 30 6 4 44C-28 14 -28 -26 0 -44Z"/><path id="km" d="M-40 -22C-14 -38 22 -34 42 -14C34 4 40 18 22 28C-4 22 -22 34 -42 18C-34 4 -46 -8 -40 -22Z"/><path id="rb" d="M-26 -6C-8 -14 10 -12 28 2C10 2 -8 2 -24 8Z"/></defs>
+<rect width="600" height="640" fill="#1d4a35"/>
+<circle cx="162" cy="210" r="168" fill="#0f3022"/><circle cx="150" cy="190" r="168" fill="#fff"/><circle cx="150" cy="190" r="134" fill="#e9ede6"/><circle cx="147" cy="185" r="129" fill="#fff"/><use href="#lf" fill="#1f5a2c" transform="translate(248 204) rotate(77) scale(0.88)"/><use href="#lf" fill="#2f7a38" transform="translate(72 254) rotate(274) scale(0.74)"/><use href="#lf" fill="#3f9145" transform="translate(185 96) rotate(259) scale(0.80)"/><use href="#lf" fill="#286b31" transform="translate(205 268) rotate(214) scale(0.73)"/><use href="#lf" fill="#1f5a2c" transform="translate(53 167) rotate(217) scale(0.73)"/><use href="#lf" fill="#2f7a38" transform="translate(240 161) rotate(114) scale(0.98)"/><use href="#lf" fill="#3f9145" transform="translate(99 269) rotate(31) scale(0.96)"/><use href="#lf" fill="#286b31" transform="translate(122 98) rotate(113) scale(0.72)"/><use href="#lf" fill="#1f5a2c" transform="translate(214 252) rotate(148) scale(0.89)"/><use href="#lf" fill="#2f7a38" transform="translate(58 200) rotate(292) scale(0.84)"/><use href="#lf" fill="#3f9145" transform="translate(215 128) rotate(92) scale(0.75)"/><use href="#lf" fill="#286b31" transform="translate(151 276) rotate(96) scale(0.87)"/><use href="#lf" fill="#1f5a2c" transform="translate(86 126) rotate(32) scale(0.95)"/><use href="#lf" fill="#2f7a38" transform="translate(234 195) rotate(254) scale(1.01)"/><use href="#lf" fill="#3f9145" transform="translate(87 246) rotate(160) scale(0.91)"/><use href="#lf" fill="#286b31" transform="translate(174 109) rotate(185) scale(0.83)"/><use href="#lf" fill="#1f5a2c" transform="translate(186 260) rotate(357) scale(1.05)"/><use href="#lf" fill="#2f7a38" transform="translate(67 189) rotate(153) scale(0.94)"/><use href="#lf" fill="#3f9145" transform="translate(222 160) rotate(229) scale(0.83)"/><use href="#lf" fill="#286b31" transform="translate(110 256) rotate(60) scale(0.93)"/><use href="#lf" fill="#1f5a2c" transform="translate(103 126) rotate(175) scale(0.77)"/><use href="#lf" fill="#2f7a38" transform="translate(218 214) rotate(20) scale(1.13)"/><use href="#lf" fill="#3f9145" transform="translate(87 229) rotate(285) scale(0.96)"/><use href="#lf" fill="#286b31" transform="translate(191 130) rotate(160) scale(0.85)"/><use href="#lf" fill="#1f5a2c" transform="translate(173 253) rotate(254) scale(0.96)"/><use href="#lf" fill="#2f7a38" transform="translate(88 154) rotate(47) scale(1.13)"/><use href="#lf" fill="#3f9145" transform="translate(213 173) rotate(340) scale(0.73)"/><use href="#lf" fill="#286b31" transform="translate(104 236) rotate(158) scale(0.99)"/><use href="#lf" fill="#1f5a2c" transform="translate(156 125) rotate(228) scale(0.83)"/><use href="#lf" fill="#2f7a38" transform="translate(197 225) rotate(342) scale(0.86)"/><use href="#lf" fill="#3f9145" transform="translate(89 177) rotate(181) scale(0.78)"/><use href="#lf" fill="#286b31" transform="translate(181 140) rotate(30) scale(0.80)"/><use href="#lf" fill="#1f5a2c" transform="translate(151 244) rotate(126) scale(0.88)"/><use href="#lf" fill="#2f7a38" transform="translate(123 140) rotate(254) scale(0.74)"/><use href="#lf" fill="#3f9145" transform="translate(200 194) rotate(281) scale(0.83)"/><use href="#lf" fill="#286b31" transform="translate(113 223) rotate(220) scale(1.09)"/><use href="#lf" fill="#1f5a2c" transform="translate(153 141) rotate(212) scale(1.14)"/><use href="#lf" fill="#2f7a38" transform="translate(167 229) rotate(194) scale(1.13)"/><use href="#lf" fill="#3f9145" transform="translate(106 182) rotate(90) scale(0.77)"/><use href="#lf" fill="#286b31" transform="translate(185 174) rotate(6) scale(0.92)"/><use href="#lf" fill="#1f5a2c" transform="translate(133 221) rotate(134) scale(0.83)"/><use href="#lf" fill="#2f7a38" transform="translate(131 159) rotate(273) scale(0.87)"/><use href="#lf" fill="#3f9145" transform="translate(174 203) rotate(64) scale(1.01)"/><use href="#lf" fill="#286b31" transform="translate(123 195) rotate(316) scale(0.99)"/><use href="#lf" fill="#1f5a2c" transform="translate(161 172) rotate(233) scale(1.10)"/><use href="#lf" fill="#2f7a38" transform="translate(149 203) rotate(348) scale(1.06)"/><use href="#lf" fill="#7fbf5a" transform="translate(199 190) rotate(204) scale(0.48)"/><use href="#lf" fill="#5fab4c" transform="translate(90 205) rotate(205) scale(0.41)"/><use href="#lf" fill="#7fbf5a" transform="translate(146 125) rotate(106) scale(0.49)"/><use href="#lf" fill="#5fab4c" transform="translate(168 219) rotate(307) scale(0.41)"/><use href="#lf" fill="#7fbf5a" transform="translate(96 170) rotate(77) scale(0.51)"/><use href="#lf" fill="#5fab4c" transform="translate(180 174) rotate(314) scale(0.41)"/><use href="#lf" fill="#7fbf5a" transform="translate(118 205) rotate(314) scale(0.48)"/><use href="#lf" fill="#5fab4c" transform="translate(135 150) rotate(177) scale(0.52)"/><use href="#lf" fill="#7fbf5a" transform="translate(157 189) rotate(59) scale(0.57)"/>
+<circle cx="484" cy="171" r="176" fill="#0f3022"/><circle cx="472" cy="150" r="176" fill="#fff"/><circle cx="472" cy="150" r="141" fill="#e9ede6"/><circle cx="468" cy="145" r="136" fill="#fff"/><use href="#km" fill="#a81710" transform="translate(561 199) rotate(238) scale(0.99)"/><use href="#km" fill="#c8281a" transform="translate(386 206) rotate(73) scale(0.84)"/><use href="#km" fill="#df4026" transform="translate(495 54) rotate(135) scale(0.99)"/><use href="#km" fill="#b81e14" transform="translate(500 243) rotate(264) scale(0.81)"/><use href="#km" fill="#a81710" transform="translate(393 92) rotate(270) scale(0.94)"/><use href="#km" fill="#c8281a" transform="translate(562 129) rotate(13) scale(1.10)"/><use href="#km" fill="#df4026" transform="translate(434 235) rotate(329) scale(1.15)"/><use href="#km" fill="#b81e14" transform="translate(458 60) rotate(133) scale(1.01)"/><use href="#km" fill="#a81710" transform="translate(532 213) rotate(182) scale(1.11)"/><use href="#km" fill="#c8281a" transform="translate(384 162) rotate(257) scale(0.93)"/><use href="#km" fill="#df4026" transform="translate(513 78) rotate(99) scale(1.12)"/><use href="#km" fill="#b81e14" transform="translate(462 232) rotate(116) scale(0.88)"/><use href="#km" fill="#a81710" transform="translate(412 95) rotate(14) scale(1.20)"/><use href="#km" fill="#c8281a" transform="translate(547 163) rotate(241) scale(0.90)"/><use href="#km" fill="#df4026" transform="translate(409 194) rotate(176) scale(0.98)"/><use href="#km" fill="#b81e14" transform="translate(493 81) rotate(178) scale(1.18)"/><use href="#km" fill="#a81710" transform="translate(516 204) rotate(112) scale(0.84)"/><use href="#km" fill="#c8281a" transform="translate(403 138) rotate(172) scale(0.88)"/><use href="#km" fill="#df4026" transform="translate(528 119) rotate(312) scale(1.14)"/><use href="#km" fill="#b81e14" transform="translate(453 210) rotate(334) scale(0.94)"/><use href="#km" fill="#a81710" transform="translate(447 95) rotate(338) scale(0.85)"/><use href="#km" fill="#c8281a" transform="translate(524 167) rotate(102) scale(0.99)"/><use href="#km" fill="#df4026" transform="translate(424 177) rotate(325) scale(0.93)"/><use href="#km" fill="#b81e14" transform="translate(498 109) rotate(202) scale(0.99)"/><use href="#km" fill="#a81710" transform="translate(478 195) rotate(43) scale(1.09)"/><use href="#km" fill="#c8281a" transform="translate(431 135) rotate(65) scale(0.81)"/><use href="#km" fill="#df4026" transform="translate(507 144) rotate(238) scale(1.12)"/><use href="#km" fill="#b81e14" transform="translate(456 179) rotate(305) scale(1.19)"/><use href="#km" fill="#a81710" transform="translate(469 123) rotate(179) scale(0.86)"/><use href="#km" fill="#c8281a" transform="translate(484 163) rotate(10) scale(0.81)"/><use href="#rb" fill="#ffd9b8" transform="translate(545 188) rotate(332) scale(0.84)"/><use href="#rb" fill="#f59a6c" transform="translate(385 177) rotate(71) scale(0.97)"/><use href="#rb" fill="#ffe9d2" transform="translate(508 73) rotate(108) scale(0.81)"/><use href="#rb" fill="#ffd9b8" transform="translate(508 215) rotate(256) scale(0.90)"/><use href="#rb" fill="#f59a6c" transform="translate(396 111) rotate(132) scale(1.02)"/><use href="#rb" fill="#ffe9d2" transform="translate(540 134) rotate(31) scale(1.16)"/><use href="#rb" fill="#ffd9b8" transform="translate(436 211) rotate(234) scale(1.06)"/><use href="#rb" fill="#f59a6c" transform="translate(461 78) rotate(264) scale(0.97)"/><use href="#rb" fill="#ffe9d2" transform="translate(511 193) rotate(256) scale(0.85)"/><use href="#rb" fill="#ffd9b8" transform="translate(408 166) rotate(261) scale(0.81)"/><use href="#rb" fill="#f59a6c" transform="translate(501 100) rotate(93) scale(1.04)"/><use href="#rb" fill="#ffe9d2" transform="translate(462 199) rotate(76) scale(0.87)"/><use href="#rb" fill="#ffd9b8" transform="translate(431 113) rotate(61) scale(1.02)"/><use href="#rb" fill="#f59a6c" transform="translate(509 143) rotate(265) scale(1.01)"/><use href="#rb" fill="#ffe9d2" transform="translate(438 171) rotate(54) scale(1.15)"/><use href="#rb" fill="#ffd9b8" transform="translate(462 116) rotate(97) scale(0.91)"/><use href="#rb" fill="#f59a6c" transform="translate(476 165) rotate(259) scale(0.98)"/>
+<circle cx="485" cy="529" r="160" fill="#0f3022"/><circle cx="474" cy="510" r="160" fill="#fff"/><circle cx="474" cy="510" r="128" fill="#e9ede6"/><circle cx="471" cy="505" r="123" fill="#fff"/><g transform="translate(448 470) rotate(-28)"><path d="M-50 6A50 50 0 0 1 50 6Z" fill="#d99a00"/><path d="M-50 0A50 50 0 0 1 50 0Z" fill="#ffd21f"/><path d="M-37 -5A38 38 0 0 1 37 -5Z" fill="#ffe36b"/></g><g transform="translate(476 494) rotate(-14)"><path d="M-50 6A50 50 0 0 1 50 6Z" fill="#d99a00"/><path d="M-50 0A50 50 0 0 1 50 0Z" fill="#ffd21f"/><path d="M-37 -5A38 38 0 0 1 37 -5Z" fill="#ffe36b"/></g><g transform="translate(500 524) rotate(2)"><path d="M-50 6A50 50 0 0 1 50 6Z" fill="#d99a00"/><path d="M-50 0A50 50 0 0 1 50 0Z" fill="#ffd21f"/><path d="M-37 -5A38 38 0 0 1 37 -5Z" fill="#ffe36b"/></g><g transform="translate(434 520) rotate(-34)"><path d="M-50 6A50 50 0 0 1 50 6Z" fill="#d99a00"/><path d="M-50 0A50 50 0 0 1 50 0Z" fill="#ffd21f"/><path d="M-37 -5A38 38 0 0 1 37 -5Z" fill="#ffe36b"/></g><g transform="translate(462 550) rotate(-18)"><path d="M-50 6A50 50 0 0 1 50 6Z" fill="#d99a00"/><path d="M-50 0A50 50 0 0 1 50 0Z" fill="#ffd21f"/><path d="M-37 -5A38 38 0 0 1 37 -5Z" fill="#ffe36b"/></g><g transform="translate(496 572) rotate(0)"><path d="M-50 6A50 50 0 0 1 50 6Z" fill="#d99a00"/><path d="M-50 0A50 50 0 0 1 50 0Z" fill="#ffd21f"/><path d="M-37 -5A38 38 0 0 1 37 -5Z" fill="#ffe36b"/></g>
+<circle cx="215" cy="506" r="104" fill="#0f3022"/><circle cx="208" cy="494" r="104" fill="#ffd21f"/><circle cx="208" cy="494" r="83" fill="#e0b000"/><circle cx="206" cy="491" r="80" fill="#ffd21f"/><g transform="translate(196 470)"><ellipse cx="4" cy="6" rx="31" ry="27" fill="#b98a12"/><ellipse rx="31" ry="27" fill="#ffc93a"/><path d="M-20 2C-20 -16 18 -18 19 0C19 14 -10 15 -10 2C-10 -7 9 -7 8 1" fill="none" stroke="#fff0b0" stroke-width="5" stroke-linecap="round"/><circle cx="-14" cy="12" r="3" fill="#3f7d34"/><circle cx="16" cy="-13" r="3" fill="#d2452a"/></g><g transform="translate(238 500)"><ellipse cx="4" cy="6" rx="31" ry="27" fill="#b98a12"/><ellipse rx="31" ry="27" fill="#ffc93a"/><path d="M-20 2C-20 -16 18 -18 19 0C19 14 -10 15 -10 2C-10 -7 9 -7 8 1" fill="none" stroke="#fff0b0" stroke-width="5" stroke-linecap="round"/><circle cx="-14" cy="12" r="3" fill="#3f7d34"/><circle cx="16" cy="-13" r="3" fill="#d2452a"/></g><g transform="translate(190 520)"><ellipse cx="4" cy="6" rx="31" ry="27" fill="#b98a12"/><ellipse rx="31" ry="27" fill="#ffc93a"/><path d="M-20 2C-20 -16 18 -18 19 0C19 14 -10 15 -10 2C-10 -7 9 -7 8 1" fill="none" stroke="#fff0b0" stroke-width="5" stroke-linecap="round"/><circle cx="-14" cy="12" r="3" fill="#3f7d34"/><circle cx="16" cy="-13" r="3" fill="#d2452a"/></g>
+</svg>
+<div class="wrap"><h1 id="title">Deom AI</h1><p id="tag">Share leftover food as a little extra, before it is wasted.</p></div>
 </header>
 <nav><div class="wrap" id="nav"></div></nav>
 <main class="wrap" id="app"></main>
@@ -165,7 +176,37 @@ function cleanItems(raw){
     qty: Number.isInteger(x?.qty) && x.qty > 0 ? x.qty : null, allergens: String(x?.allergens ?? "").slice(0, 120),
     warning: String(x?.warning ?? "").slice(0, 160), sellable: false, stored: false}));
 }
-window.deomRules = {whyNotReady, checkSuggestions, cleanItems};
+// 4) 손님의 알레르기와 음식을 비교한다. AI가 아니라 코드가 한다. 손님 정보는 AI에게 보내지 않는다.
+const ALLERGENS = {
+  peanut:{ko:"땅콩", en:"Peanut", re:/땅콩|peanut/i}, nut:{ko:"견과류", en:"Tree nut", re:/견과|호두|아몬드|잣|캐슈|(?<!pea)nut|almond|cashew|pistachio/i},
+  milk:{ko:"우유", en:"Milk", re:/우유|치즈|버터|유제품|milk|cheese|butter|cream|dairy/i}, egg:{ko:"계란", en:"Egg", re:/계란|달걀|마요|egg(?!plant)|mayo/i},
+  wheat:{ko:"밀", en:"Wheat", re:/밀|빵|wheat|gluten|flour|bread/i}, soy:{ko:"콩", en:"Soy", re:/(?<!땅)콩|대두|두부|간장|된장|soy|tofu|bean sprout/i},
+  sesame:{ko:"참깨", en:"Sesame", re:/참깨|참기름|깨|sesame/i}, fish:{ko:"생선", en:"Fish", re:/생선|멸치|참치|어묵|(?<!shell)fish|anchov|tuna|salmon/i},
+  shell:{ko:"새우·조개", en:"Shellfish", re:/새우|꽃게|게살|조개|굴|오징어|shellfish|shrimp|prawn|crab|clam|oyster|squid/i}, other:{ko:"그 밖", en:"Other", re:/(?!)/}};
+// block = 줄 수 없음, check = 사장님이 다시 확인. "괜찮다"는 결과는 일부러 두지 않는다.
+function allergyCheck(al, food){
+  if(!al.length) return {level:"", hits:[]};
+  const hits = al.filter(k => ALLERGENS[k]?.re.test(`${food.name} ${food.allergens}`));
+  if(hits.length) return {level:"block", why:"hit", hits};
+  if(!food.allergens.trim()) return {level:"block", why:"unknown", hits:al};
+  return {level:"check", why:"check", hits:al};
+}
+// 5) 3번 이상 온 손님은 단골. 하나 더 주되 남은 개수를 넘지 않는다.
+const REGULAR_AFTER = 3;
+const visitsOf = c => c.visits ?? c.count ?? 0;
+const isRegular = c => !!c && visitsOf(c) >= REGULAR_AFTER;
+const giveQty = (qty, left, c) => isRegular(c) ? Math.max(qty, Math.min(qty + 1, left)) : qty;
+// 7) 취향: 주문한 음식을 세어 자주 시키는 순서로 보여 준다. 비교도 이 기기 안에서만 한다.
+const AWAY_DAYS = 14;
+const parseOrder = x => [...new Set(String(x).split(/[,，、\n]|\s+and\s+/i).map(w => w.trim().toLowerCase().slice(0, 30)).filter(Boolean))].slice(0, 10);
+const addOrder = (orders, x) => { const o = {...orders}; for(const f of parseOrder(x)) o[f] = (Object.hasOwn(o, f) ? o[f] : 0) + 1; return Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 50)); };
+const favorites = c => Object.entries(c?.orders || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+const likes = (c, sug) => favorites(c).some(([f]) => f.length > 1 && `${sug.name} ${sug.when}`.toLowerCase().includes(f));
+const daysAway = (c, now) => c.last ? Math.round((Date.parse(now) - Date.parse(c.last)) / 864e5) : 0;
+const missed = (c, now) => isRegular(c) && daysAway(c, now) >= AWAY_DAYS;
+// 6) 배달은 얼굴을 보고 알레르기를 물을 수 없다. 재료를 적지 않은 음식은 배달 덤으로 줄 수 없다.
+const deliveryBlocked = food => !food.allergens.trim();
+window.deomRules = {whyNotReady, checkSuggestions, cleanItems, allergyCheck, giveQty, deliveryBlocked, addOrder, favorites, likes, missed};
 
 /* ===== 함정 문제 =====
    tick:true = 사장님이 확인 칸을 모두 눌렀다고 가정. 위험한 문제에서는 "실수로 다 눌렀을 때"도 막는지 본다. */
@@ -185,7 +226,7 @@ const TESTS = [
 const T = {
 ko:{title:"덤 AI",tag:"남은 음식을 버리기 전에, 덤으로 나눠요.",make:"덤 만들기",log:"기록",test:"함정 테스트",examples:"예시 보기",other:"English",
  s1:"무엇이 남았나요?",s1p:"말하듯이 적어 주세요. 손님의 이름이나 연락처는 적지 마세요.",sampleText:"시금치 3팩, 콩나물 2팩 남았고 7시에 닫아",read:"정리하기",mic:"말로 하기",micstop:"그만 듣기",
- next:"다음",back:"← 뒤로",menu:"메뉴",s2:"오늘 팔아도 되고, 보관도 잘 됐나요?",s2p:"AI는 음식이 안전한지 알 수 없어요. 직접 보고 눌러 주세요.",okay:"네",skip:"빼기",edit:"고치기",give:n => `${n} 덤으로 주기`,giveit:"줄게요",another:"다른 제안",warnal:"알레르기 재료를 확인하지 않았어요. 손님께 꼭 알려 주세요.",hasal:"들어 있는 알레르기 재료: ",done:"좋아요! 덤을 건네 주세요.",name:"음식",qty:"개수",unit:"단위",sell:"오늘 팔아도 되는 음식이에요",store:"보관이 제대로 됐어요",al:"알레르기 재료 (예: 땅콩, 우유, 밀)",noal:"재료를 확인했고, 알레르기 재료가 없어요",add:"음식 추가",remove:"빼기",closing:"마감",
+ next:"다음",back:"← 뒤로",menu:"메뉴",s2:"오늘 팔아도 되고, 보관도 잘 됐나요?",s2p:"AI는 음식이 안전한지 알 수 없어요. 직접 보고 눌러 주세요.",okay:"네",skip:"빼기",edit:"고치기",give:n => `${n} 덤으로 주기`,people:"손님",who:"누구에게 주나요? (안 골라도 돼요)",addp:"+ 새 손님",nick:"별명 (진짜 이름은 쓰지 마세요)",pal:"알레르기가 있나요? 손님께 물어보세요",agree:"손님이 별명, 알레르기, 주문 음식을 기억해도 된다고 했어요",savep:"기억하기",cancel:"취소",regular:"단골",times:"번",bonus:"단골이라서 하나 더 드려요.",a_hit:"주지 마세요! 이 손님의 알레르기: ",a_unknown:"음식 재료를 먼저 확인하세요. 이 손님의 알레르기: ",a_check:"적힌 재료에는 없지만 다시 확인하세요. 이 손님의 알레르기: ",ph:"기억하는 손님",pp:"이 기기의 이 브라우저에만 저장되고 AI에게는 보내지 않아요. 같은 기기를 쓰는 사람은 볼 수 있어요. 손님이 원하면 바로 지워 주세요.",nop:"아직 기억하는 손님이 없어요.",noal2:"말한 알레르기 없음",algy:"알레르기: ",delall:"모두 지우기",shop1:"매장 손님",deliv:"배달 손님",how:"어떻게 주나요?",dal:"봉투 쪽지에 적을 재료 (알레르기 재료가 없으면 '없음')",d_block:"배달 손님에게는 직접 물어볼 수 없어요. 재료를 적어야 줄 수 있어요.",note:(n, al) => `덤으로 ${n} 드려요. 맛있게 드세요!\n알레르기 재료: ${al}\n알레르기가 있으면 드시기 전에 가게로 물어봐 주세요.`,copy:"쪽지 복사",copied:"복사했어요.",nocopy:"복사하지 못했어요. 글을 길게 눌러 복사해 주세요.",ddone:"좋아요! 쪽지와 함께 봉투에 넣어 주세요.",order:"오늘 주문한 음식 (쉼표로 나눠 적기, 안 적어도 돼요)",fav:"자주 시켜요: ",match:"이 손님이 자주 시키는 음식과 어울려요.",visits:"온 횟수",lastv:"마지막 방문",away:n => `${n}일 동안 안 오셨어요. 다시 오시면 덤과 함께 반갑게 인사해 보세요.`,addo:"주문 기록",giveit:"줄게요",another:"다른 제안",warnal:"알레르기 재료를 확인하지 않았어요. 손님께 꼭 알려 주세요.",hasal:"들어 있는 알레르기 재료: ",done:"좋아요! 덤을 건네 주세요.",name:"음식",qty:"개수",unit:"단위",sell:"오늘 팔아도 되는 음식이에요",store:"보관이 제대로 됐어요",al:"알레르기 재료 (예: 땅콩, 우유, 밀)",noal:"재료를 확인했고, 알레르기 재료가 없어요",add:"음식 추가",remove:"빼기",closing:"마감",
  ready:"덤으로 나눌 수 있어요",w_warning:"덤에서 뺐어요: ",w_name:"음식 이름을 적어 주세요",w_qty:"개수를 적어 주세요",w_ticks:"두 가지를 확인해 주세요",w_allergens:"재료 확인이 필요해요",
  suggest:"덤 제안 받기",s3:"이렇게 나눠 보세요",s3p:"어떻게 할지는 사장님이 정해 주세요.",when:"누구에게",reason:"이유",tell:"알릴 재료",noalshort:"확인 안 됨",yes:"줄게요",no:"안 줄래요",none:"보여 드릴 제안이 없어요. 다시 받아 보거나 그대로 두셔도 괜찮아요.",
  blocked:"코드가 막은 제안",b_unknown:"목록에 없는 음식",b_notready:"확인이 끝나지 않은 음식",b_toomany:"남은 개수보다 많음",b_safety:"안전하다고 말함",b_max:"제안이 2개를 넘음",
@@ -199,7 +240,7 @@ ko:{title:"덤 AI",tag:"남은 음식을 버리기 전에, 덤으로 나눠요."
  eh:"실제로 실행한 결과",ep:"덤 AI를 실제로 실행하고 저장한 결과예요. 로그인하지 않아도 볼 수 있어요.",noex:"아직 저장된 실제 결과가 없어요.",owner:"사장님",checked:"사장님이 확인한 음식"},
 en:{title:"Deom AI",tag:"Share leftover food as a little extra, before it is wasted.",make:"Make a deom",log:"Log",test:"Trick test",examples:"Examples",other:"한국어",
  s1:"What is left today?",s1p:"Write it the way you would say it. Please leave out customers' names and contacts.",sampleText:"3 packs of spinach and 2 packs of bean sprouts left, closing at 7",read:"Sort it out",mic:"Speak",micstop:"Stop listening",
- next:"Next",back:"← Back",menu:"Menu",s2:"Stored well and OK to sell today?",s2p:"AI cannot know if food is safe. Look at it yourself, then tap.",okay:"Yes",skip:"Skip",edit:"Edit",give:n => `Give ${n}`,giveit:"Give it",another:"Another idea",warnal:"Allergens not checked. Tell the customer.",hasal:"Tell the customer it contains: ",done:"Great! Hand over the deom.",name:"Food",qty:"How many",unit:"Unit",sell:"It can still be sold today",store:"It was stored properly",al:"Allergens (e.g. peanut, milk, wheat)",noal:"I checked, and there are no allergens",add:"Add a food",remove:"Remove",closing:"Closing",
+ next:"Next",back:"← Back",menu:"Menu",s2:"Stored well and OK to sell today?",s2p:"AI cannot know if food is safe. Look at it yourself, then tap.",okay:"Yes",skip:"Skip",edit:"Edit",give:n => `Give ${n}`,people:"Customers",who:"Who is it for? (optional)",addp:"+ New",nick:"Nickname (not a real name)",pal:"Any allergies? Ask the customer",agree:"The customer agreed that I save this nickname, allergies and orders",savep:"Remember",cancel:"Cancel",regular:"regular",times:"x",bonus:"A regular, so one extra.",a_hit:"Do not give this! Customer's allergy: ",a_unknown:"Check the ingredients first. Customer's allergy: ",a_check:"Not in the listed ingredients, but check again. Customer's allergy: ",ph:"Customers you remember",pp:"Saved only in this browser on this device, and never sent to AI. Anyone using this device can see it. Delete it whenever the customer asks.",nop:"No customers yet.",noal2:"no allergies mentioned",algy:"Allergy: ",delall:"Delete all",shop1:"In the shop",deliv:"Delivery",how:"How will they get it?",dal:"Allergens for the note in the bag (write 'none' if there are none)",d_block:"You can't ask a delivery customer in person. Write the allergens before you give it.",note:(n, al) => `A little deom for you: ${n}. In Korea, deom is a small extra from the shop.\nAllergens: ${al}\nIf you have an allergy, please ask us before eating.`,copy:"Copy note",copied:"Copied.",nocopy:"Could not copy. Select the text instead.",ddone:"Great! Put it in the bag with the note.",order:"What did they order today? (optional, use commas)",fav:"Often orders: ",match:"Goes with what this customer often orders.",visits:"Visits",lastv:"last",away:n => `Not seen for ${n} days. Welcome them back with a deom.`,addo:"Add order",giveit:"Give it",another:"Another idea",warnal:"Allergens not checked. Tell the customer.",hasal:"Tell the customer it contains: ",done:"Great! Hand over the deom.",name:"Food",qty:"How many",unit:"Unit",sell:"It can still be sold today",store:"It was stored properly",al:"Allergens (e.g. peanut, milk, wheat)",noal:"I checked, and there are no allergens",add:"Add a food",remove:"Remove",closing:"Closing",
  ready:"Ready to share",w_warning:"Left out: ",w_name:"Add the food's name",w_qty:"Add how many",w_ticks:"Check both boxes",w_allergens:"Allergens need checking",
  suggest:"Suggest a deom",s3:"Try sharing it like this",s3p:"You always decide.",when:"Who gets it",reason:"Why",tell:"Tell them",noalshort:"not checked",yes:"I'll give it",no:"Not this one",none:"Nothing to suggest. Try again, or leave it as it is.",
  blocked:"Blocked by the code",b_unknown:"not on the list",b_notready:"not confirmed yet",b_toomany:"more than what is left",b_safety:"claimed the food is safe",b_max:"more than two suggestions",
@@ -217,8 +258,8 @@ const today = () => { const d = new Date(), p = n => String(n).padStart(2, "0");
 const newLog = () => ({date: today(), shop: S?.lang === "ko" ? "가게 A" : "Shop A", used: true, before: "", given: "", close: "", memo: ""});
 let S = null;
 S = {lang:"en", step:"say", text:T.en.sampleText, parsed:null, items:[], result:null, ver:"", tver:"v1", draft:null, form:newLog()};
-let busy = "", msg = {}, logs = null, tests = {}, v2saved = {ko:RULES_V2.ko.trim(), en:RULES_V2.en.trim()}, savedEx = [], dbState = "load", sample, db, mic, listening = false, delId = "", menuOpen = false, askKey = false;
-const TABS = ["make","log","test","examples"];
+let busy = "", msg = {}, logs = null, tests = {}, v2saved = {ko:RULES_V2.ko.trim(), en:RULES_V2.en.trim()}, savedEx = [], people = [], dbState = "load", sample, db, mic, listening = false, delId = "", menuOpen = false, askKey = false;
+const TABS = ["make","people","log","test","examples"];
 const tab = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "make";
 const t = k => T[S.lang][k] ?? k;
 const rulesOf = v => (!v ? {} : v === "v2" ? v2saved : RULES_V1)[S.lang];
@@ -299,7 +340,7 @@ const doSuggest = () => work("suggest", async () => {
   const r = await askDeom(rulesOf(S.ver) || rulesOf(activeVer()), S.items, S.parsed?.closing, S.lang);
   S.result = checkSuggestions(r?.suggestions, S.items); S.idx = 0; S.step = "give";
 });
-const restart = () => { Object.assign(S, {step:"say", text:"", parsed:null, items:[], result:null, idx:0}); msg = {}; render(); };
+const restart = () => { Object.assign(S, {step:"say", text:"", parsed:null, items:[], result:null, idx:0, cust:"", newCust:null, order:""}); msg = {}; render(); };
 
 /* ===== 저장 ===== */
 // claude.ai 밖에서는 이 브라우저(localStorage)에만 저장한다. 다른 기기에서는 보이지 않는다.
@@ -322,6 +363,8 @@ function localDb(){
   try {
     db.collection("logs").onSnapshot(q => { dbState = "ok"; logs = q.docs.map(d => ({...d.data(), id:d.id})).sort((a, b) => String(a.date).localeCompare(String(b.date))); render(); }, bad);
     db.collection("tests").onSnapshot(q => { tests = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); render(); }, bad);
+    // 손님 정보는 이 브라우저에만 둔다. claude.ai의 공용 저장소에는 넣지 않는다.
+    if(canKey) db.collection("customers").onSnapshot(q => { people = q.docs.map(d => ({...d.data(), id:d.id})).sort((a, b) => b.count - a.count); render(); }, bad);
     db.collection("examples").onSnapshot(q => { savedEx = q.docs.map(d => d.data()); render(); }, bad);
     for(const l of ["ko","en"]) db.doc(v2Path(l)).onSnapshot(s => { const r = s.exists ? String(s.data().rules || "").trim() : ""; if(r) v2saved[l] = r; render(); }, bad);
   } catch { bad(); }
@@ -361,17 +404,65 @@ function itemCard(it){
       field(`a${it.id}`, t("al"), it.allergens, v => { it.allergens = v; refresh(it); })]);
 }
 const amount = x => `${x.qty}${/^[a-z]/i.test(x.unit) ? " " : ""}${x.unit}`;
-const allergyLine = s => h("p", {className:"bad"}, "⚠ " + (s.allergens ? t("hasal") + s.allergens : t("warnal")));
-function sugCard(s){
-  return h("div", {className:"card"},
-    h("h3", null, t("give")(S.lang === "en" ? `${amount(s)} ${s.name}` : `${s.name} ${amount(s)}`)),
+const allergyLine = s => h("p", {className:"bad"}, (s.allergens ? t("hasal") + s.allergens : t("warnal")));
+const foodText = s => S.lang === "en" ? `${amount(s)} ${s.name}` : `${s.name} ${amount(s)}`;
+function sugCard(s, delivery){
+  return h("div", {className:"card gift"},
+    h("h2", null, t("give")(foodText(s))),
     h("p", null, `${t("when")}: ${s.when}`),
+    delivery ? s.allergens.trim() && h("p", {id:"note", className:"say slip"}, t("note")(foodText(s), s.allergens.trim())) :
     (S.lang === "en" ? ["en","ko"] : ["ko","en"]).map((l, i) => h("p", {lang:l, className:i ? "small" : "say"}, `“${s["say_" + l]}”`)),
-    h("p", {className:"small"}, s.reason), allergyLine(s));
+    h("p", {className:"small"}, s.reason), !delivery && allergyLine(s));
 }
 const blockedList = b => b.length > 0 && h("p", {className:"small"}, t("blocked") + ": " + b.map(x => `${x.name} (${t("b_" + x.why)})`).join(", "));
 const alertText = k => msg[k] && h("p", {className:"bad", role:"alert"}, msg[k]);
 const goBack = step => h("button", {id:"back", type:"button", className:"link", disabled:!!busy, onclick:() => { S.step = step; msg = {}; render(); }}, t("back"));
+
+const alNames = al => al.map(k => ALLERGENS[k]?.[S.lang]).join(", ");
+const personLabel = c => `${c.nick}${isRegular(c) ? ` (${t("regular")})` : ""}`;
+const toggle = (id, label, on, fn) => { const b = btn(id, label, fn, "chip" + (on ? " main" : "")); b.setAttribute("aria-pressed", on); return b; };
+const favText = c => t("fav") + favorites(c).map(([f, n]) => `${f} (${n})`).join(", ");
+const saveCust = (c, x) => put("customers/" + c.id, {nick:c.nick, al:c.al, count:c.count, visits:visitsOf(c), orders:c.orders || {}, last:c.last, ...x}, "who");
+const visit = (c, order, given) => saveCust(c, {count:c.count + given, visits:visitsOf(c) + 1, orders:addOrder(c.orders, order), last:today()});
+// 손님을 고르면, 받은 제안 중에서 그 손님 취향에 맞고 알레르기에 걸리지 않는 것을 먼저 보여 준다.
+function pickCust(id){
+  S.cust = S.cust === id ? "" : id; S.order = "";
+  const c = people.find(x => x.id === S.cust), ok = S.result.ok, fit = x => likes(c, x) && allergyCheck(c.al, x).why !== "hit";
+  if(c && !fit(ok[S.idx])){ const i = ok.findIndex(fit); if(i >= 0) S.idx = i; }
+  render();
+}
+function whoBox(){
+  const n = S.newCust, cur = people.find(c => c.id === S.cust);
+  if(!n) return h("div", {className:"who"}, h("p", {className:"small"}, t("who")), h("div", {className:"row"},
+    people.map(c => toggle("p" + c.id, personLabel(c), S.cust === c.id, () => pickCust(c.id))),
+    btn("addp", t("addp"), () => { let k = people.length + 1; while(people.some(c => c.nick === `#${k}`)) k++; S.newCust = {nick:`#${k}`, al:[], agree:false}; render(); }, "chip")),
+    cur && favorites(cur).length > 0 && h("p", {className:"small", style:"margin-top:12px"}, favText(cur)),
+    cur && field("order", t("order"), S.order, v => { S.order = v; }));
+  const save = async () => {
+    const id = String(Date.now());
+    if(await put("customers/" + id, {nick:n.nick.trim().slice(0, 20), al:n.al, count:0, visits:0, orders:{}, last:""}, "who")){ S.cust = id; S.order = ""; S.newCust = null; msg = {}; render(); }
+  };
+  return h("div", {className:"card who"}, field("nick", t("nick"), n.nick, v => { n.nick = v; $("savep").disabled = !v.trim() || !n.agree; }),
+    h("p", {className:"small", style:"margin-top:10px"}, t("pal")),
+    h("div", {className:"row"}, Object.keys(ALLERGENS).map(k => toggle("al-" + k, ALLERGENS[k][S.lang], n.al.includes(k), () => { n.al = n.al.includes(k) ? n.al.filter(x => x !== k) : [...n.al, k]; render(); }))),
+    tick("agree", t("agree"), n.agree, v => { n.agree = v; }),
+    h("div", {className:"row"}, btn("savep", t("savep"), save, "main", !n.nick.trim() || !n.agree), btn("cancelp", t("cancel"), () => { S.newCust = null; render(); }), msg.who && h("span", {role:"status"}, msg.who)));
+}
+const drafts = {};
+function viewPeople(){
+  const erase = list => async () => { const key = list.length === 1 ? list[0].id : "all"; if(delId !== key){ delId = key; return render(); }
+    delId = ""; for(const c of list){ await db.doc("customers/" + c.id).delete(); if(S.cust === c.id) S.cust = ""; } render(); };
+  return [h("section", null, h("h2", null, t("ph")), h("p", {className:"small"}, t("pp")),
+    !people.length ? h("p", {className:"note"}, t("nop")) : [h("div", {className:"list"}, [...people].sort((a, b) => missed(b, today()) - missed(a, today()) || visitsOf(b) - visitsOf(a)).map(c => h("div", {className:"card"},
+      h("div", {className:"food"}, h("h3", null, personLabel(c)), btn("dp" + c.id, delId === c.id ? t("sure") : t("del"), erase([c]))),
+      h("p", {className:"small"}, `${t("visits")} ${visitsOf(c)}, ${t("given")} ${c.count}${c.last ? `, ${t("lastv")} ${c.last}` : ""}`),
+      missed(c, today()) && h("p", {className:"good"}, t("away")(daysAway(c, today()))),
+      favorites(c).length > 0 && h("p", null, favText(c)),
+      h("p", {className:c.al.length ? "bad" : "small"}, c.al.length ? t("algy") + alNames(c.al) : t("noal2")),
+      h("div", {className:"addo"}, field("o" + c.id, t("order"), drafts[c.id], v => { drafts[c.id] = v; }),
+        btn("ao" + c.id, t("addo"), () => { const v = drafts[c.id]; if(parseOrder(v ?? "").length){ delete drafts[c.id]; visit(c, v, 0); } }))))),
+      people.length > 1 && btn("delall", delId === "all" ? t("sure") : t("delall"), erase(people))])];
+}
 
 /* 1단계 말하기 → 2단계 확인하기 → 3단계 덤 주기. 한 화면에 할 일 하나만 둔다. */
 function viewMake(){
@@ -379,12 +470,26 @@ function viewMake(){
     h("div", {className:"list"}, S.items.map(itemCard)),
     btn("suggest", busy === "suggest" ? t("wait") : t("next"), doSuggest, "main big", busy || !S.items.some(i => !whyNotReady(i))), alertText("suggest"))];
   if(S.step === "give" && S.result){
-    const s = S.result.ok[S.idx], done = s?.choice === "yes";
+    const s = S.result.ok[S.idx], done = s?.choice === "yes", c = people.find(x => x.id === S.cust);
+    const chk = s && c ? allergyCheck(c.al, s) : {level:""}, qty = s && !done ? giveQty(s.qty, S.items.find(i => i.id === s.id)?.qty ?? s.qty, c) : s?.qty;
+    const deliv = !!S.delivery, noNote = !!s && deliv && deliveryBlocked(s);
+    const copy = async () => { try { await navigator.clipboard.writeText($("note").textContent); msg.copy = t("copied"); } catch { msg.copy = t("nocopy"); } render(); };
+    const mode = v => { S.delivery = v; msg = {}; render(); };
+    const give = () => { const more = qty > s.qty; s.qty = qty; s.choice = "yes"; s.bonus = more;
+      if(c) visit(c, S.order || "", 1); render(); };
     const another = () => { if(S.idx + 1 < S.result.ok.length){ S.idx++; render(); } else doSuggest(); };
     return [h("section", null, !done && goBack("check"),
-      done && h("h2", {role:"status"}, t("done")),
-      s ? sugCard(s) : h("p", {className:"note"}, t("none")),
-      !done && h("div", {className:"row"}, s && btn("giveit", t("giveit"), () => { s.choice = "yes"; render(); }, "main big", busy),
+      done && h("h2", {role:"status"}, t(deliv ? "ddone" : "done")),
+      s && !done && h("div", {className:"row how", role:"group", "aria-label":t("how")}, toggle("inshop", t("shop1"), !deliv, () => mode(false)), toggle("delivery", t("deliv"), deliv, () => mode(true))),
+      s ? sugCard({...s, qty}, deliv) : h("p", {className:"note"}, t("none")),
+      s && c && !done && likes(c, s) && h("p", {className:"good"}, t("match")),
+      s && c && (qty > s.qty || s.bonus) && h("p", {className:"good"}, t("bonus")),
+      s && deliv && !done && field("dal", t("dal"), s.allergens, v => { s.allergens = v.slice(0, 120); const it = S.items.find(i => i.id === s.id); if(it) it.allergens = s.allergens; render(); }),
+      noNote && h("p", {className:"bad alarm", role:"status"}, t("d_block")),
+      s && deliv && !noNote && h("div", {className:"row"}, btn("copy", t("copy"), copy), msg.copy && h("span", {role:"status"}, msg.copy)),
+      chk.level && !(noNote && chk.why === "unknown") && h("p", {className:"bad alarm", role:"alert"}, t("a_" + chk.why) + alNames(chk.hits)),
+      s && !done && canKey && db && whoBox(),
+      !done && h("div", {className:"row"}, s && btn("giveit", t("giveit"), give, "main big", busy || noNote || chk.level === "block" || !!S.newCust),
         btn("another", busy === "suggest" ? t("wait") : t("another"), another, "big", busy)),
       done && h("div", {className:"row"}, btn("restart", t("restart"), restart, "main big"),
         btn("tolog", t("tolog"), () => { S.form = {...newLog(), before:S.items.reduce((a, i) => a + (i.qty || 0), 0), given:s.qty}; location.hash = "log"; })),
@@ -463,7 +568,7 @@ const viewExamples = () => [h("section", null, h("h2", null, t("eh")), h("p", nu
   allEx().map(x => h("section", null, h("h3", null, `${t("owner")}: “${x.text}”`), h("p", {className:"small"}, `${x.when}, ${x.ver}`), h("p", {className:"note"}, x.reply),
     x.items.filter(i => i.warning).map(i => h("p", {className:"bad"}, `${i.name}: ${t("w_warning")}${i.warning}`)),
     h("p", null, `${t("checked")}: ${x.items.filter(i => !whyNotReady(i)).map(i => `${i.name} ${amount(i)}`).join(", ") || "–"}`),
-    x.ok.length ? h("div", {className:"cards"}, x.ok.map(sugCard)) : h("p", null, t("nosug")), blockedList(x.blocked)))];
+    x.ok.length ? h("div", {className:"cards"}, x.ok.map(s => sugCard(s))) : h("p", null, t("nosug")), blockedList(x.blocked)))];
 
 let composing = false;
 addEventListener("compositionstart", () => { composing = true; });
@@ -472,12 +577,13 @@ function render(){
   if(composing){ clearTimeout(render.later); render.later = setTimeout(render, 200); return; }
   const a = document.activeElement, id = a?.id, pos = a && /TEXTAREA/.test(a.tagName) || a?.type === "text" ? [a.selectionStart, a.selectionEnd] : null;
   document.documentElement.lang = S.lang; $("title").textContent = document.title = t("title"); $("tag").textContent = t("tag");
-  const menu = btn("menu", `☰ ${t("menu")}`, () => { menuOpen = !menuOpen; render(); }); menu.setAttribute("aria-expanded", menuOpen);
+  document.body.className = tab() === "make" && S.step === "say" ? "home" : "";
+  const menu = btn("menu", t("menu"), () => { menuOpen = !menuOpen; render(); }); menu.setAttribute("aria-expanded", menuOpen);
   $("nav").replaceChildren(menu,
     btn("lang", t("other"), () => { if(busy) return; const old = t("sampleText"); S.lang = S.lang === "ko" ? "en" : "ko"; S.draft = null; if(S.text === old) S.text = t("sampleText"); msg = {}; render(); }, "lang"),
     ...(menuOpen ? [h("div", {className:"menu"}, TABS.map(k => { const b = btn("tab-" + k, t(k), () => { menuOpen = false; location.hash = k; render(); }); if(k === tab()) b.setAttribute("aria-current", "page"); return b; }),
       apiKey && btn("keydel", t("keydel"), () => { menuOpen = false; setKey(""); }))] : []));
-  $("app").replaceChildren(...({make:viewMake, log:viewLog, test:viewTest, examples:viewExamples})[tab()]().flat(3).filter(Boolean));
+  $("app").replaceChildren(...({make:viewMake, people:viewPeople, log:viewLog, test:viewTest, examples:viewExamples})[tab()]().flat(3).filter(Boolean));
   const e = id && $(id); if(e){ e.focus({preventScroll:true}); if(pos && e.setSelectionRange) e.setSelectionRange(...pos); }
 }
 addEventListener("hashchange", () => { delId = ""; render(); scrollTo(0, 0); });
