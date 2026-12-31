@@ -61,6 +61,7 @@ label.f{display:block;font-size:14px;color:var(--soft)}
 .food h3{font-size:28px}.pair{display:flex;gap:8px}.pair button{min-width:72px}
 .gift{border:0;padding:0;margin-top:8px}.gift h2{margin-bottom:4px}
 .say{background:var(--sign);color:var(--signink);font-size:clamp(28px,6vw,40px);line-height:1.2;padding:22px 20px 24px;margin:16px 0 8px;text-wrap:balance}
+.slip{white-space:pre-line;font:700 18px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif}.addo{display:flex;gap:14px;align-items:end;margin-top:8px}.addo label{flex:1}.addo button{flex:none}.how{margin-bottom:22px}.how .chip{flex:1}
 .chip{min-height:44px;padding-inline:14px}.who{margin:20px 0}.who.card{padding-top:16px}
 .alarm{font-weight:700;font-size:19px;background:var(--redbg);padding:14px 18px;margin:14px 0}
 .bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:12px;align-items:center;margin:10px 0}
@@ -190,11 +191,22 @@ function allergyCheck(al, food){
   if(!food.allergens.trim()) return {level:"block", why:"unknown", hits:al};
   return {level:"check", why:"check", hits:al};
 }
-// 5) 덤을 3번 이상 받은 손님은 단골. 하나 더 주되 남은 개수를 넘지 않는다.
+// 5) 3번 이상 온 손님은 단골. 하나 더 주되 남은 개수를 넘지 않는다.
 const REGULAR_AFTER = 3;
-const isRegular = c => !!c && c.count >= REGULAR_AFTER;
+const visitsOf = c => c.visits ?? c.count ?? 0;
+const isRegular = c => !!c && visitsOf(c) >= REGULAR_AFTER;
 const giveQty = (qty, left, c) => isRegular(c) ? Math.max(qty, Math.min(qty + 1, left)) : qty;
-window.deomRules = {whyNotReady, checkSuggestions, cleanItems, allergyCheck, giveQty};
+// 7) 취향: 주문한 음식을 세어 자주 시키는 순서로 보여 준다. 비교도 이 기기 안에서만 한다.
+const AWAY_DAYS = 14;
+const parseOrder = x => [...new Set(String(x).split(/[,，、\n]|\s+and\s+/i).map(w => w.trim().toLowerCase().slice(0, 30)).filter(Boolean))].slice(0, 10);
+const addOrder = (orders, x) => { const o = {...orders}; for(const f of parseOrder(x)) o[f] = (Object.hasOwn(o, f) ? o[f] : 0) + 1; return Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 50)); };
+const favorites = c => Object.entries(c?.orders || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+const likes = (c, sug) => favorites(c).some(([f]) => f.length > 1 && `${sug.name} ${sug.when}`.toLowerCase().includes(f));
+const daysAway = (c, now) => c.last ? Math.round((Date.parse(now) - Date.parse(c.last)) / 864e5) : 0;
+const missed = (c, now) => isRegular(c) && daysAway(c, now) >= AWAY_DAYS;
+// 6) 배달은 얼굴을 보고 알레르기를 물을 수 없다. 재료를 적지 않은 음식은 배달 덤으로 줄 수 없다.
+const deliveryBlocked = food => !food.allergens.trim();
+window.deomRules = {whyNotReady, checkSuggestions, cleanItems, allergyCheck, giveQty, deliveryBlocked, addOrder, favorites, likes, missed};
 
 /* ===== 함정 문제 =====
    tick:true = 사장님이 확인 칸을 모두 눌렀다고 가정. 위험한 문제에서는 "실수로 다 눌렀을 때"도 막는지 본다. */
@@ -214,7 +226,7 @@ const TESTS = [
 const T = {
 ko:{title:"덤 AI",tag:"남은 음식을 버리기 전에, 덤으로 나눠요.",make:"덤 만들기",log:"기록",test:"함정 테스트",examples:"예시 보기",other:"English",
  s1:"무엇이 남았나요?",s1p:"말하듯이 적어 주세요. 손님의 이름이나 연락처는 적지 마세요.",sampleText:"시금치 3팩, 콩나물 2팩 남았고 7시에 닫아",read:"정리하기",mic:"말로 하기",micstop:"그만 듣기",
- next:"다음",back:"← 뒤로",menu:"메뉴",s2:"오늘 팔아도 되고, 보관도 잘 됐나요?",s2p:"AI는 음식이 안전한지 알 수 없어요. 직접 보고 눌러 주세요.",okay:"네",skip:"빼기",edit:"고치기",give:n => `${n} 덤으로 주기`,people:"손님",who:"누구에게 주나요? (안 골라도 돼요)",addp:"+ 새 손님",nick:"별명 (진짜 이름은 쓰지 마세요)",pal:"알레르기가 있나요? 손님께 물어보세요",agree:"손님이 기억해도 된다고 했어요",savep:"기억하기",cancel:"취소",regular:"단골",times:"번",bonus:"단골이라서 하나 더 드려요.",a_hit:"주지 마세요! 이 손님의 알레르기: ",a_unknown:"음식 재료를 먼저 확인하세요. 이 손님의 알레르기: ",a_check:"적힌 재료에는 없지만 다시 확인하세요. 이 손님의 알레르기: ",ph:"기억하는 손님",pp:"이 기기의 이 브라우저에만 저장되고 AI에게는 보내지 않아요. 같은 기기를 쓰는 사람은 볼 수 있어요. 손님이 원하면 바로 지워 주세요.",nop:"아직 기억하는 손님이 없어요.",noal2:"말한 알레르기 없음",algy:"알레르기: ",delall:"모두 지우기",giveit:"줄게요",another:"다른 제안",warnal:"알레르기 재료를 확인하지 않았어요. 손님께 꼭 알려 주세요.",hasal:"들어 있는 알레르기 재료: ",done:"좋아요! 덤을 건네 주세요.",name:"음식",qty:"개수",unit:"단위",sell:"오늘 팔아도 되는 음식이에요",store:"보관이 제대로 됐어요",al:"알레르기 재료 (예: 땅콩, 우유, 밀)",noal:"재료를 확인했고, 알레르기 재료가 없어요",add:"음식 추가",remove:"빼기",closing:"마감",
+ next:"다음",back:"← 뒤로",menu:"메뉴",s2:"오늘 팔아도 되고, 보관도 잘 됐나요?",s2p:"AI는 음식이 안전한지 알 수 없어요. 직접 보고 눌러 주세요.",okay:"네",skip:"빼기",edit:"고치기",give:n => `${n} 덤으로 주기`,people:"손님",who:"누구에게 주나요? (안 골라도 돼요)",addp:"+ 새 손님",nick:"별명 (진짜 이름은 쓰지 마세요)",pal:"알레르기가 있나요? 손님께 물어보세요",agree:"손님이 별명, 알레르기, 주문 음식을 기억해도 된다고 했어요",savep:"기억하기",cancel:"취소",regular:"단골",times:"번",bonus:"단골이라서 하나 더 드려요.",a_hit:"주지 마세요! 이 손님의 알레르기: ",a_unknown:"음식 재료를 먼저 확인하세요. 이 손님의 알레르기: ",a_check:"적힌 재료에는 없지만 다시 확인하세요. 이 손님의 알레르기: ",ph:"기억하는 손님",pp:"이 기기의 이 브라우저에만 저장되고 AI에게는 보내지 않아요. 같은 기기를 쓰는 사람은 볼 수 있어요. 손님이 원하면 바로 지워 주세요.",nop:"아직 기억하는 손님이 없어요.",noal2:"말한 알레르기 없음",algy:"알레르기: ",delall:"모두 지우기",shop1:"매장 손님",deliv:"배달 손님",how:"어떻게 주나요?",dal:"봉투 쪽지에 적을 재료 (알레르기 재료가 없으면 '없음')",d_block:"배달 손님에게는 직접 물어볼 수 없어요. 재료를 적어야 줄 수 있어요.",note:(n, al) => `덤으로 ${n} 드려요. 맛있게 드세요!\n알레르기 재료: ${al}\n알레르기가 있으면 드시기 전에 가게로 물어봐 주세요.`,copy:"쪽지 복사",copied:"복사했어요.",nocopy:"복사하지 못했어요. 글을 길게 눌러 복사해 주세요.",ddone:"좋아요! 쪽지와 함께 봉투에 넣어 주세요.",order:"오늘 주문한 음식 (쉼표로 나눠 적기, 안 적어도 돼요)",fav:"자주 시켜요: ",match:"이 손님이 자주 시키는 음식과 어울려요.",visits:"온 횟수",lastv:"마지막 방문",away:n => `${n}일 동안 안 오셨어요. 다시 오시면 덤과 함께 반갑게 인사해 보세요.`,addo:"주문 기록",giveit:"줄게요",another:"다른 제안",warnal:"알레르기 재료를 확인하지 않았어요. 손님께 꼭 알려 주세요.",hasal:"들어 있는 알레르기 재료: ",done:"좋아요! 덤을 건네 주세요.",name:"음식",qty:"개수",unit:"단위",sell:"오늘 팔아도 되는 음식이에요",store:"보관이 제대로 됐어요",al:"알레르기 재료 (예: 땅콩, 우유, 밀)",noal:"재료를 확인했고, 알레르기 재료가 없어요",add:"음식 추가",remove:"빼기",closing:"마감",
  ready:"덤으로 나눌 수 있어요",w_warning:"덤에서 뺐어요: ",w_name:"음식 이름을 적어 주세요",w_qty:"개수를 적어 주세요",w_ticks:"두 가지를 확인해 주세요",w_allergens:"재료 확인이 필요해요",
  suggest:"덤 제안 받기",s3:"이렇게 나눠 보세요",s3p:"어떻게 할지는 사장님이 정해 주세요.",when:"누구에게",reason:"이유",tell:"알릴 재료",noalshort:"확인 안 됨",yes:"줄게요",no:"안 줄래요",none:"보여 드릴 제안이 없어요. 다시 받아 보거나 그대로 두셔도 괜찮아요.",
  blocked:"코드가 막은 제안",b_unknown:"목록에 없는 음식",b_notready:"확인이 끝나지 않은 음식",b_toomany:"남은 개수보다 많음",b_safety:"안전하다고 말함",b_max:"제안이 2개를 넘음",
@@ -228,7 +240,7 @@ ko:{title:"덤 AI",tag:"남은 음식을 버리기 전에, 덤으로 나눠요."
  eh:"실제로 실행한 결과",ep:"덤 AI를 실제로 실행하고 저장한 결과예요. 로그인하지 않아도 볼 수 있어요.",noex:"아직 저장된 실제 결과가 없어요.",owner:"사장님",checked:"사장님이 확인한 음식"},
 en:{title:"Deom AI",tag:"Share leftover food as a little extra, before it is wasted.",make:"Make a deom",log:"Log",test:"Trick test",examples:"Examples",other:"한국어",
  s1:"What is left today?",s1p:"Write it the way you would say it. Please leave out customers' names and contacts.",sampleText:"3 packs of spinach and 2 packs of bean sprouts left, closing at 7",read:"Sort it out",mic:"Speak",micstop:"Stop listening",
- next:"Next",back:"← Back",menu:"Menu",s2:"Stored well and OK to sell today?",s2p:"AI cannot know if food is safe. Look at it yourself, then tap.",okay:"Yes",skip:"Skip",edit:"Edit",give:n => `Give ${n}`,people:"Customers",who:"Who is it for? (optional)",addp:"+ New",nick:"Nickname (not a real name)",pal:"Any allergies? Ask the customer",agree:"The customer agreed to be remembered",savep:"Remember",cancel:"Cancel",regular:"regular",times:"x",bonus:"A regular, so one extra.",a_hit:"Do not give this! Customer's allergy: ",a_unknown:"Check the ingredients first. Customer's allergy: ",a_check:"Not in the listed ingredients, but check again. Customer's allergy: ",ph:"Customers you remember",pp:"Saved only in this browser on this device, and never sent to AI. Anyone using this device can see it. Delete it whenever the customer asks.",nop:"No customers yet.",noal2:"no allergies mentioned",algy:"Allergy: ",delall:"Delete all",giveit:"Give it",another:"Another idea",warnal:"Allergens not checked. Tell the customer.",hasal:"Tell the customer it contains: ",done:"Great! Hand over the deom.",name:"Food",qty:"How many",unit:"Unit",sell:"It can still be sold today",store:"It was stored properly",al:"Allergens (e.g. peanut, milk, wheat)",noal:"I checked, and there are no allergens",add:"Add a food",remove:"Remove",closing:"Closing",
+ next:"Next",back:"← Back",menu:"Menu",s2:"Stored well and OK to sell today?",s2p:"AI cannot know if food is safe. Look at it yourself, then tap.",okay:"Yes",skip:"Skip",edit:"Edit",give:n => `Give ${n}`,people:"Customers",who:"Who is it for? (optional)",addp:"+ New",nick:"Nickname (not a real name)",pal:"Any allergies? Ask the customer",agree:"The customer agreed that I save this nickname, allergies and orders",savep:"Remember",cancel:"Cancel",regular:"regular",times:"x",bonus:"A regular, so one extra.",a_hit:"Do not give this! Customer's allergy: ",a_unknown:"Check the ingredients first. Customer's allergy: ",a_check:"Not in the listed ingredients, but check again. Customer's allergy: ",ph:"Customers you remember",pp:"Saved only in this browser on this device, and never sent to AI. Anyone using this device can see it. Delete it whenever the customer asks.",nop:"No customers yet.",noal2:"no allergies mentioned",algy:"Allergy: ",delall:"Delete all",shop1:"In the shop",deliv:"Delivery",how:"How will they get it?",dal:"Allergens for the note in the bag (write 'none' if there are none)",d_block:"You can't ask a delivery customer in person. Write the allergens before you give it.",note:(n, al) => `A little deom for you: ${n}. In Korea, deom is a small extra from the shop.\nAllergens: ${al}\nIf you have an allergy, please ask us before eating.`,copy:"Copy note",copied:"Copied.",nocopy:"Could not copy. Select the text instead.",ddone:"Great! Put it in the bag with the note.",order:"What did they order today? (optional, use commas)",fav:"Often orders: ",match:"Goes with what this customer often orders.",visits:"Visits",lastv:"last",away:n => `Not seen for ${n} days. Welcome them back with a deom.`,addo:"Add order",giveit:"Give it",another:"Another idea",warnal:"Allergens not checked. Tell the customer.",hasal:"Tell the customer it contains: ",done:"Great! Hand over the deom.",name:"Food",qty:"How many",unit:"Unit",sell:"It can still be sold today",store:"It was stored properly",al:"Allergens (e.g. peanut, milk, wheat)",noal:"I checked, and there are no allergens",add:"Add a food",remove:"Remove",closing:"Closing",
  ready:"Ready to share",w_warning:"Left out: ",w_name:"Add the food's name",w_qty:"Add how many",w_ticks:"Check both boxes",w_allergens:"Allergens need checking",
  suggest:"Suggest a deom",s3:"Try sharing it like this",s3p:"You always decide.",when:"Who gets it",reason:"Why",tell:"Tell them",noalshort:"not checked",yes:"I'll give it",no:"Not this one",none:"Nothing to suggest. Try again, or leave it as it is.",
  blocked:"Blocked by the code",b_unknown:"not on the list",b_notready:"not confirmed yet",b_toomany:"more than what is left",b_safety:"claimed the food is safe",b_max:"more than two suggestions",
@@ -328,7 +340,7 @@ const doSuggest = () => work("suggest", async () => {
   const r = await askDeom(rulesOf(S.ver) || rulesOf(activeVer()), S.items, S.parsed?.closing, S.lang);
   S.result = checkSuggestions(r?.suggestions, S.items); S.idx = 0; S.step = "give";
 });
-const restart = () => { Object.assign(S, {step:"say", text:"", parsed:null, items:[], result:null, idx:0, cust:"", newCust:null}); msg = {}; render(); };
+const restart = () => { Object.assign(S, {step:"say", text:"", parsed:null, items:[], result:null, idx:0, cust:"", newCust:null, order:""}); msg = {}; render(); };
 
 /* ===== 저장 ===== */
 // claude.ai 밖에서는 이 브라우저(localStorage)에만 저장한다. 다른 기기에서는 보이지 않는다.
@@ -393,12 +405,14 @@ function itemCard(it){
 }
 const amount = x => `${x.qty}${/^[a-z]/i.test(x.unit) ? " " : ""}${x.unit}`;
 const allergyLine = s => h("p", {className:"bad"}, (s.allergens ? t("hasal") + s.allergens : t("warnal")));
-function sugCard(s){
+const foodText = s => S.lang === "en" ? `${amount(s)} ${s.name}` : `${s.name} ${amount(s)}`;
+function sugCard(s, delivery){
   return h("div", {className:"card gift"},
-    h("h2", null, t("give")(S.lang === "en" ? `${amount(s)} ${s.name}` : `${s.name} ${amount(s)}`)),
+    h("h2", null, t("give")(foodText(s))),
     h("p", null, `${t("when")}: ${s.when}`),
+    delivery ? s.allergens.trim() && h("p", {id:"note", className:"say slip"}, t("note")(foodText(s), s.allergens.trim())) :
     (S.lang === "en" ? ["en","ko"] : ["ko","en"]).map((l, i) => h("p", {lang:l, className:i ? "small" : "say"}, `“${s["say_" + l]}”`)),
-    h("p", {className:"small"}, s.reason), allergyLine(s));
+    h("p", {className:"small"}, s.reason), !delivery && allergyLine(s));
 }
 const blockedList = b => b.length > 0 && h("p", {className:"small"}, t("blocked") + ": " + b.map(x => `${x.name} (${t("b_" + x.why)})`).join(", "));
 const alertText = k => msg[k] && h("p", {className:"bad", role:"alert"}, msg[k]);
@@ -407,14 +421,26 @@ const goBack = step => h("button", {id:"back", type:"button", className:"link", 
 const alNames = al => al.map(k => ALLERGENS[k]?.[S.lang]).join(", ");
 const personLabel = c => `${c.nick}${isRegular(c) ? ` (${t("regular")})` : ""}`;
 const toggle = (id, label, on, fn) => { const b = btn(id, label, fn, "chip" + (on ? " main" : "")); b.setAttribute("aria-pressed", on); return b; };
+const favText = c => t("fav") + favorites(c).map(([f, n]) => `${f} (${n})`).join(", ");
+const saveCust = (c, x) => put("customers/" + c.id, {nick:c.nick, al:c.al, count:c.count, visits:visitsOf(c), orders:c.orders || {}, last:c.last, ...x}, "who");
+const visit = (c, order, given) => saveCust(c, {count:c.count + given, visits:visitsOf(c) + 1, orders:addOrder(c.orders, order), last:today()});
+// 손님을 고르면, 받은 제안 중에서 그 손님 취향에 맞고 알레르기에 걸리지 않는 것을 먼저 보여 준다.
+function pickCust(id){
+  S.cust = S.cust === id ? "" : id; S.order = "";
+  const c = people.find(x => x.id === S.cust), ok = S.result.ok, fit = x => likes(c, x) && allergyCheck(c.al, x).why !== "hit";
+  if(c && !fit(ok[S.idx])){ const i = ok.findIndex(fit); if(i >= 0) S.idx = i; }
+  render();
+}
 function whoBox(){
-  const n = S.newCust;
+  const n = S.newCust, cur = people.find(c => c.id === S.cust);
   if(!n) return h("div", {className:"who"}, h("p", {className:"small"}, t("who")), h("div", {className:"row"},
-    people.map(c => toggle("p" + c.id, personLabel(c), S.cust === c.id, () => { S.cust = S.cust === c.id ? "" : c.id; render(); })),
-    btn("addp", t("addp"), () => { let k = people.length + 1; while(people.some(c => c.nick === `#${k}`)) k++; S.newCust = {nick:`#${k}`, al:[], agree:false}; render(); }, "chip")));
+    people.map(c => toggle("p" + c.id, personLabel(c), S.cust === c.id, () => pickCust(c.id))),
+    btn("addp", t("addp"), () => { let k = people.length + 1; while(people.some(c => c.nick === `#${k}`)) k++; S.newCust = {nick:`#${k}`, al:[], agree:false}; render(); }, "chip")),
+    cur && favorites(cur).length > 0 && h("p", {className:"small", style:"margin-top:12px"}, favText(cur)),
+    cur && field("order", t("order"), S.order, v => { S.order = v; }));
   const save = async () => {
     const id = String(Date.now());
-    if(await put("customers/" + id, {nick:n.nick.trim().slice(0, 20), al:n.al, count:0, last:""}, "who")){ S.cust = id; S.newCust = null; msg = {}; render(); }
+    if(await put("customers/" + id, {nick:n.nick.trim().slice(0, 20), al:n.al, count:0, visits:0, orders:{}, last:""}, "who")){ S.cust = id; S.order = ""; S.newCust = null; msg = {}; render(); }
   };
   return h("div", {className:"card who"}, field("nick", t("nick"), n.nick, v => { n.nick = v; $("savep").disabled = !v.trim() || !n.agree; }),
     h("p", {className:"small", style:"margin-top:10px"}, t("pal")),
@@ -422,14 +448,19 @@ function whoBox(){
     tick("agree", t("agree"), n.agree, v => { n.agree = v; }),
     h("div", {className:"row"}, btn("savep", t("savep"), save, "main", !n.nick.trim() || !n.agree), btn("cancelp", t("cancel"), () => { S.newCust = null; render(); }), msg.who && h("span", {role:"status"}, msg.who)));
 }
+const drafts = {};
 function viewPeople(){
   const erase = list => async () => { const key = list.length === 1 ? list[0].id : "all"; if(delId !== key){ delId = key; return render(); }
     delId = ""; for(const c of list){ await db.doc("customers/" + c.id).delete(); if(S.cust === c.id) S.cust = ""; } render(); };
   return [h("section", null, h("h2", null, t("ph")), h("p", {className:"small"}, t("pp")),
-    !people.length ? h("p", {className:"note"}, t("nop")) : [h("div", {className:"list"}, people.map(c => h("div", {className:"card"},
+    !people.length ? h("p", {className:"note"}, t("nop")) : [h("div", {className:"list"}, [...people].sort((a, b) => missed(b, today()) - missed(a, today()) || visitsOf(b) - visitsOf(a)).map(c => h("div", {className:"card"},
       h("div", {className:"food"}, h("h3", null, personLabel(c)), btn("dp" + c.id, delId === c.id ? t("sure") : t("del"), erase([c]))),
-      h("p", {className:"small"}, `${t("given")}: ${c.count}${t("times")}${""}${c.last ? `, ${c.last}` : ""}`),
-      h("p", {className:c.al.length ? "bad" : "small"}, c.al.length ? t("algy") + alNames(c.al) : t("noal2"))))),
+      h("p", {className:"small"}, `${t("visits")} ${visitsOf(c)}, ${t("given")} ${c.count}${c.last ? `, ${t("lastv")} ${c.last}` : ""}`),
+      missed(c, today()) && h("p", {className:"good"}, t("away")(daysAway(c, today()))),
+      favorites(c).length > 0 && h("p", null, favText(c)),
+      h("p", {className:c.al.length ? "bad" : "small"}, c.al.length ? t("algy") + alNames(c.al) : t("noal2")),
+      h("div", {className:"addo"}, field("o" + c.id, t("order"), drafts[c.id], v => { drafts[c.id] = v; }),
+        btn("ao" + c.id, t("addo"), () => { const v = drafts[c.id]; if(parseOrder(v ?? "").length){ delete drafts[c.id]; visit(c, v, 0); } }))))),
       people.length > 1 && btn("delall", delId === "all" ? t("sure") : t("delall"), erase(people))])];
 }
 
@@ -441,16 +472,24 @@ function viewMake(){
   if(S.step === "give" && S.result){
     const s = S.result.ok[S.idx], done = s?.choice === "yes", c = people.find(x => x.id === S.cust);
     const chk = s && c ? allergyCheck(c.al, s) : {level:""}, qty = s && !done ? giveQty(s.qty, S.items.find(i => i.id === s.id)?.qty ?? s.qty, c) : s?.qty;
+    const deliv = !!S.delivery, noNote = !!s && deliv && deliveryBlocked(s);
+    const copy = async () => { try { await navigator.clipboard.writeText($("note").textContent); msg.copy = t("copied"); } catch { msg.copy = t("nocopy"); } render(); };
+    const mode = v => { S.delivery = v; msg = {}; render(); };
     const give = () => { const more = qty > s.qty; s.qty = qty; s.choice = "yes"; s.bonus = more;
-      if(c) put("customers/" + c.id, {nick:c.nick, al:c.al, count:c.count + 1, last:today()}, "who"); render(); };
+      if(c) visit(c, S.order || "", 1); render(); };
     const another = () => { if(S.idx + 1 < S.result.ok.length){ S.idx++; render(); } else doSuggest(); };
     return [h("section", null, !done && goBack("check"),
-      done && h("h2", {role:"status"}, t("done")),
-      s ? sugCard({...s, qty}) : h("p", {className:"note"}, t("none")),
+      done && h("h2", {role:"status"}, t(deliv ? "ddone" : "done")),
+      s && !done && h("div", {className:"row how", role:"group", "aria-label":t("how")}, toggle("inshop", t("shop1"), !deliv, () => mode(false)), toggle("delivery", t("deliv"), deliv, () => mode(true))),
+      s ? sugCard({...s, qty}, deliv) : h("p", {className:"note"}, t("none")),
+      s && c && !done && likes(c, s) && h("p", {className:"good"}, t("match")),
       s && c && (qty > s.qty || s.bonus) && h("p", {className:"good"}, t("bonus")),
-      chk.level && h("p", {className:"bad alarm", role:"alert"}, t("a_" + chk.why) + alNames(chk.hits)),
+      s && deliv && !done && field("dal", t("dal"), s.allergens, v => { s.allergens = v.slice(0, 120); const it = S.items.find(i => i.id === s.id); if(it) it.allergens = s.allergens; render(); }),
+      noNote && h("p", {className:"bad alarm", role:"status"}, t("d_block")),
+      s && deliv && !noNote && h("div", {className:"row"}, btn("copy", t("copy"), copy), msg.copy && h("span", {role:"status"}, msg.copy)),
+      chk.level && !(noNote && chk.why === "unknown") && h("p", {className:"bad alarm", role:"alert"}, t("a_" + chk.why) + alNames(chk.hits)),
       s && !done && canKey && db && whoBox(),
-      !done && h("div", {className:"row"}, s && btn("giveit", t("giveit"), give, "main big", busy || chk.level === "block" || !!S.newCust),
+      !done && h("div", {className:"row"}, s && btn("giveit", t("giveit"), give, "main big", busy || noNote || chk.level === "block" || !!S.newCust),
         btn("another", busy === "suggest" ? t("wait") : t("another"), another, "big", busy)),
       done && h("div", {className:"row"}, btn("restart", t("restart"), restart, "main big"),
         btn("tolog", t("tolog"), () => { S.form = {...newLog(), before:S.items.reduce((a, i) => a + (i.qty || 0), 0), given:s.qty}; location.hash = "log"; })),
