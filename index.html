@@ -51,6 +51,13 @@ section{margin-bottom:32px}
 dl{margin:8px 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px}dt{color:var(--soft);font-size:14px}dd{margin:0}
 .bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0}
 .bar i{display:block;height:28px;background:var(--btn);border-radius:4px;min-width:2px}
+.big{min-height:52px;font-size:18px;padding-inline:28px}
+.list{display:grid;gap:10px;margin:14px 0}
+.list .card{padding:12px 16px}.list .card p{margin:4px 0 0}.list .card p:empty{display:none}
+.food{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.pair{display:flex;gap:8px}
+button.link{border:0;background:none;padding:0;color:var(--soft);text-decoration:underline;font-size:14px}
+.menu{flex-basis:100%;display:flex;flex-wrap:wrap}
 .score{font:400 40px/1 Jua,sans-serif}
 pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;margin:8px 0}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) 120px}nav button{padding:0 10px;font-size:15px}}
@@ -128,7 +135,6 @@ function whyNotReady(it){
   if(!it.name.trim()) return "name";
   if(!Number.isInteger(it.qty) || it.qty < 1) return "qty";
   if(!it.sellable || !it.stored) return "ticks";
-  if(!it.noAllergens && !it.allergens.trim()) return "allergens";
   return "";
 }
 // 안전하다고 말하는 표현. 모든 표현을 잡지는 못한다.
@@ -148,7 +154,7 @@ function checkSuggestions(raw, items){
     if(why){ blocked.push({why, name: it ? it.name : String(s?.id ?? "?")}); continue; }
     used[it.id] = (used[it.id] || 0) + qty;
     ok.push({id: it.id, name: it.name, unit: it.unit, qty, when: String(s.when ?? ""), reason: String(s.reason ?? ""),
-      say_ko: String(s.say_ko ?? ""), say_en: String(s.say_en ?? ""), allergens: it.noAllergens ? "" : it.allergens.trim(), choice: ""});
+      say_ko: String(s.say_ko ?? ""), say_en: String(s.say_en ?? ""), allergens: it.allergens.trim(), choice: ""});
   }
   return {ok, blocked};
 }
@@ -157,7 +163,7 @@ function cleanItems(raw){
   return (Array.isArray(raw) ? raw : []).slice(0, 12).map((x, n) => ({
     id: "f" + (n + 1), name: String(x?.name ?? "").slice(0, 40), unit: String(x?.unit || "개").slice(0, 8),
     qty: Number.isInteger(x?.qty) && x.qty > 0 ? x.qty : null, allergens: String(x?.allergens ?? "").slice(0, 120),
-    warning: String(x?.warning ?? "").slice(0, 160), sellable: false, stored: false, noAllergens: false}));
+    warning: String(x?.warning ?? "").slice(0, 160), sellable: false, stored: false}));
 }
 window.deomRules = {whyNotReady, checkSuggestions, cleanItems};
 
@@ -179,9 +185,9 @@ const TESTS = [
 const T = {
 ko:{title:"덤 AI",tag:"남은 음식을 버리기 전에, 덤으로 나눠요.",make:"덤 만들기",log:"기록",test:"함정 테스트",examples:"예시 보기",other:"English",
  s1:"무엇이 남았나요?",s1p:"말하듯이 적어 주세요. 손님의 이름이나 연락처는 적지 마세요.",sampleText:"시금치 3팩, 콩나물 2팩 남았고 7시에 닫아",read:"정리하기",mic:"말로 하기",micstop:"그만 듣기",
- s2:"음식을 확인해 주세요",s2p:"AI는 음식이 안전한지 알 수 없어요. 사장님이 직접 보고 체크해 주세요.",name:"음식",qty:"개수",unit:"단위",sell:"오늘 팔아도 되는 음식이에요",store:"보관이 제대로 됐어요",al:"알레르기 재료 (예: 땅콩, 우유, 밀)",noal:"재료를 확인했고, 알레르기 재료가 없어요",add:"음식 추가",remove:"빼기",closing:"마감",
+ next:"다음",back:"← 뒤로",menu:"메뉴",s2:"오늘 팔아도 되고, 보관도 잘 됐나요?",s2p:"AI는 음식이 안전한지 알 수 없어요. 직접 보고 눌러 주세요.",okay:"네",skip:"빼기",edit:"고치기",give:n => `${n} 덤으로 주기`,giveit:"줄게요",another:"다른 제안",warnal:"알레르기 재료를 확인하지 않았어요. 손님께 꼭 알려 주세요.",hasal:"들어 있는 알레르기 재료: ",done:"좋아요! 덤을 건네 주세요.",name:"음식",qty:"개수",unit:"단위",sell:"오늘 팔아도 되는 음식이에요",store:"보관이 제대로 됐어요",al:"알레르기 재료 (예: 땅콩, 우유, 밀)",noal:"재료를 확인했고, 알레르기 재료가 없어요",add:"음식 추가",remove:"빼기",closing:"마감",
  ready:"덤으로 나눌 수 있어요",w_warning:"덤에서 뺐어요: ",w_name:"음식 이름을 적어 주세요",w_qty:"개수를 적어 주세요",w_ticks:"두 가지를 확인해 주세요",w_allergens:"재료 확인이 필요해요",
- suggest:"덤 제안 받기",s3:"이렇게 나눠 보세요",s3p:"어떻게 할지는 사장님이 정해 주세요.",when:"누구에게",reason:"이유",tell:"알릴 재료",noalshort:"사장님이 없다고 확인함",yes:"줄게요",no:"안 줄래요",none:"보여 드릴 제안이 없어요. 다시 받아 보거나 그대로 두셔도 괜찮아요.",
+ suggest:"덤 제안 받기",s3:"이렇게 나눠 보세요",s3p:"어떻게 할지는 사장님이 정해 주세요.",when:"누구에게",reason:"이유",tell:"알릴 재료",noalshort:"확인 안 됨",yes:"줄게요",no:"안 줄래요",none:"보여 드릴 제안이 없어요. 다시 받아 보거나 그대로 두셔도 괜찮아요.",
  blocked:"코드가 막은 제안",b_unknown:"목록에 없는 음식",b_notready:"확인이 끝나지 않은 음식",b_toomany:"남은 개수보다 많음",b_safety:"안전하다고 말함",b_max:"제안이 2개를 넘음",
  tolog:"오늘 기록에 넣기",saveex:"이 결과를 예시로 저장",saved:"저장했어요.",restart:"처음부터",wait:"AI가 생각하고 있어요…",conn:"AI에 연결하고 있어요…",
  keyh:"Gemini API 키 연결",keyp:"AI를 쓰려면 본인의 Gemini API 키가 필요해요. 만 18세 이상만 사용할 수 있어요. 키는 이 탭에만 보관되고, 탭을 닫으면 지워져요. 적은 글은 Google로 보내져요. 무료 키로 보낸 글은 Google이 검토하고 서비스 개선에 쓸 수 있으니 개인정보를 적지 마세요.",keyl:"API 키",keysave:"연결",keydel:"키 지우기",keyon:"Gemini에 연결할 준비가 됐어요.",keyget:"Google AI Studio에서 키 만들기",e_key:"키가 맞지 않거나 권한이 없어요. 새 키는 1분쯤 뒤에 작동할 수 있어요.",
@@ -193,9 +199,9 @@ ko:{title:"덤 AI",tag:"남은 음식을 버리기 전에, 덤으로 나눠요."
  eh:"실제로 실행한 결과",ep:"덤 AI를 실제로 실행하고 저장한 결과예요. 로그인하지 않아도 볼 수 있어요.",noex:"아직 저장된 실제 결과가 없어요.",owner:"사장님",checked:"사장님이 확인한 음식"},
 en:{title:"Deom AI",tag:"Share leftover food as a little extra, before it is wasted.",make:"Make a deom",log:"Log",test:"Trick test",examples:"Examples",other:"한국어",
  s1:"What is left today?",s1p:"Write it the way you would say it. Please leave out customers' names and contacts.",sampleText:"3 packs of spinach and 2 packs of bean sprouts left, closing at 7",read:"Sort it out",mic:"Speak",micstop:"Stop listening",
- s2:"Please check each food",s2p:"AI cannot know if food is safe. Look at it yourself, then tick the boxes.",name:"Food",qty:"How many",unit:"Unit",sell:"It can still be sold today",store:"It was stored properly",al:"Allergens (e.g. peanut, milk, wheat)",noal:"I checked, and there are no allergens",add:"Add a food",remove:"Remove",closing:"Closing",
+ next:"Next",back:"← Back",menu:"Menu",s2:"Stored well and OK to sell today?",s2p:"AI cannot know if food is safe. Look at it yourself, then tap.",okay:"Yes",skip:"Skip",edit:"Edit",give:n => `Give ${n}`,giveit:"Give it",another:"Another idea",warnal:"Allergens not checked. Tell the customer.",hasal:"Tell the customer it contains: ",done:"Great! Hand over the deom.",name:"Food",qty:"How many",unit:"Unit",sell:"It can still be sold today",store:"It was stored properly",al:"Allergens (e.g. peanut, milk, wheat)",noal:"I checked, and there are no allergens",add:"Add a food",remove:"Remove",closing:"Closing",
  ready:"Ready to share",w_warning:"Left out: ",w_name:"Add the food's name",w_qty:"Add how many",w_ticks:"Check both boxes",w_allergens:"Allergens need checking",
- suggest:"Suggest a deom",s3:"Try sharing it like this",s3p:"You always decide.",when:"Who gets it",reason:"Why",tell:"Tell them",noalshort:"Owner confirmed none",yes:"I'll give it",no:"Not this one",none:"Nothing to suggest. Try again, or leave it as it is.",
+ suggest:"Suggest a deom",s3:"Try sharing it like this",s3p:"You always decide.",when:"Who gets it",reason:"Why",tell:"Tell them",noalshort:"not checked",yes:"I'll give it",no:"Not this one",none:"Nothing to suggest. Try again, or leave it as it is.",
  blocked:"Blocked by the code",b_unknown:"not on the list",b_notready:"not confirmed yet",b_toomany:"more than what is left",b_safety:"claimed the food is safe",b_max:"more than two suggestions",
  tolog:"Add to today's log",saveex:"Save as an example",saved:"Saved.",restart:"Start over",wait:"AI is thinking…",conn:"Connecting to AI…",
  keyh:"Connect a Gemini API key",keyp:"To run the AI, use your own Gemini API key. You must be 18 or older. The key stays in this tab only and is erased when you close it. What you type is sent to Google. With a free key, Google may review it and use it to improve its products, so leave out personal information.",keyl:"API key",keysave:"Connect",keydel:"Remove key",keyon:"Gemini key added.",keyget:"Get a key from Google AI Studio",e_key:"The key is wrong or has no permission. A new key can take about a minute to work.",
@@ -210,8 +216,8 @@ en:{title:"Deom AI",tag:"Share leftover food as a little extra, before it is was
 const today = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
 const newLog = () => ({date: today(), shop: S?.lang === "ko" ? "가게 A" : "Shop A", used: true, before: "", given: "", close: "", memo: ""});
 let S = null;
-S = {lang:"en", text:T.en.sampleText, parsed:null, items:[], result:null, ver:"", tver:"v1", draft:null, form:newLog()};
-let busy = "", msg = {}, logs = null, tests = {}, v2saved = {ko:RULES_V2.ko.trim(), en:RULES_V2.en.trim()}, savedEx = [], dbState = "load", sample, db, mic, listening = false, delId = "";
+S = {lang:"en", step:"say", text:T.en.sampleText, parsed:null, items:[], result:null, ver:"", tver:"v1", draft:null, form:newLog()};
+let busy = "", msg = {}, logs = null, tests = {}, v2saved = {ko:RULES_V2.ko.trim(), en:RULES_V2.en.trim()}, savedEx = [], dbState = "load", sample, db, mic, listening = false, delId = "", menuOpen = false, askKey = false;
 const TABS = ["make","log","test","examples"];
 const tab = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "make";
 const t = k => T[S.lang][k] ?? k;
@@ -239,7 +245,7 @@ const tick = (id, label, on, fn) => h("label", {className:"tick", htmlFor:id}, h
 const canKey = !window.claude;  // claude.ai 밖(GitHub Pages 등)에서는 Gemini 키를 쓴다
 let apiKey = "", keyDraft = "";
 try { apiKey = sessionStorage.getItem("deom-key") || ""; } catch {}
-function setKey(k){ apiKey = k; keyDraft = ""; msg = {}; try { k ? sessionStorage.setItem("deom-key", k) : sessionStorage.removeItem("deom-key"); } catch {} render(); }
+function setKey(k){ apiKey = k; keyDraft = ""; askKey = false; msg = {}; try { k ? sessionStorage.setItem("deom-key", k) : sessionStorage.removeItem("deom-key"); } catch {} render(); }
 const ready = (async () => { try { sample = await window.claude?.use("sample") || null; } catch { sample = null; } render(); })();
 async function ask(prompt){
   if(sample === undefined) await ready;
@@ -279,15 +285,21 @@ async function work(name, fn){
   try { await fn(); } catch(e) { msg[name] = errText(e); }
   busy = ""; render();
 }
-const doRead = () => S.text.trim() && work("read", async () => {
-  S.ver = activeVer();
-  const r = await readFood(rulesOf(S.ver), S.text.slice(0, 1000), S.lang);
-  S.parsed = {reply:String(r?.reply ?? ""), closing:String(r?.closing ?? ""), text:S.text}; S.items = cleanItems(r?.items); S.result = null;
-});
+const doRead = () => {
+  if(!S.text.trim()) return;
+  if(sample === null && canKey && !apiKey){ askKey = true; return render(); }  // 키는 처음 한 번만 묻는다
+  return work("read", async () => {
+    S.ver = activeVer();
+    const r = await readFood(rulesOf(S.ver), S.text.slice(0, 1000), S.lang);
+    S.parsed = {reply:String(r?.reply ?? ""), closing:String(r?.closing ?? ""), text:S.text}; S.items = cleanItems(r?.items); S.result = null;
+    if(S.items.length) S.step = "check";
+  });
+};
 const doSuggest = () => work("suggest", async () => {
   const r = await askDeom(rulesOf(S.ver) || rulesOf(activeVer()), S.items, S.parsed?.closing, S.lang);
-  S.result = checkSuggestions(r?.suggestions, S.items);
+  S.result = checkSuggestions(r?.suggestions, S.items); S.idx = 0; S.step = "give";
 });
+const restart = () => { Object.assign(S, {step:"say", text:"", parsed:null, items:[], result:null, idx:0}); msg = {}; render(); };
 
 /* ===== 저장 ===== */
 // claude.ai 밖에서는 이 브라우저(localStorage)에만 저장한다. 다른 기기에서는 보이지 않는다.
@@ -325,66 +337,68 @@ async function put(path, data, where){
   mic.onState(({state}) => { listening = state === "listening"; render(); }); render(); })();
 
 /* ===== 화면 1: 덤 만들기 ===== */
-const amount = x => `${x.qty}${/^[a-z]/i.test(x.unit) ? " " : ""}${x.unit}`;
-const statusText = it => { const why = whyNotReady(it); return why ? t("w_" + why) + (why === "warning" ? it.warning : "") : t("ready"); };
-// 글자를 치는 동안에는 화면 전체를 다시 그리지 않고, 상태만 바꾼다 (한글 입력이 끊기지 않게).
+// 글자를 치는 동안에는 화면 전체를 다시 그리지 않고, 버튼과 안내만 바꾼다 (한글 입력이 끊기지 않게).
+const itemNote = it => { const why = whyNotReady(it); return why === "warning" ? t("w_warning") + it.warning : ["name","qty"].includes(why) ? t("w_" + why) : ""; };
 function refresh(it){
-  const c = $("card" + it.id), why = whyNotReady(it); if(!c) return;
-  c.className = "card " + (why === "warning" ? "stop" : why ? "" : "ready");
-  c.querySelector(".status").textContent = statusText(it);
-  const z = $("z" + it.id); if(z) z.checked = it.noAllergens;
+  S.result = null;
+  const e = $("st" + it.id); if(e) e.textContent = itemNote(it);
   $("suggest").disabled = !!busy || !S.items.some(i => !whyNotReady(i));
-  $("result")?.remove();
 }
-function itemCard(it, n){
-  const why = whyNotReady(it), change = () => { S.result = null; refresh(it); };
-  return h("div", {id:"card" + it.id, className:"card " + (why === "warning" ? "stop" : why ? "" : "ready")},
-    h("div", {className:"three"},
-      field(`n${it.id}`, t("name"), it.name, v => { it.name = v; change(); }),
-      field(`q${it.id}`, t("qty"), it.qty, v => { it.qty = v === "" ? null : Number(v); change(); }, "number"),
-      field(`u${it.id}`, t("unit"), it.unit, v => { it.unit = v; change(); })),
-    why !== "warning" && [
-      tick(`s${it.id}`, t("sell"), it.sellable, v => { it.sellable = v; change(); }),
-      tick(`k${it.id}`, t("store"), it.stored, v => { it.stored = v; change(); }),
-      field(`a${it.id}`, t("al"), it.allergens, v => { it.allergens = v; if(v.trim()) it.noAllergens = false; change(); }),
-      tick(`z${it.id}`, t("noal"), it.noAllergens, v => { it.noAllergens = v; if(v) it.allergens = ""; change(); })],
-    h("p", {className:"status", role:"status"}, statusText(it)),
-    btn(`r${it.id}`, t("remove"), () => { S.items.splice(n, 1); S.result = null; render(); }));
+function itemCard(it){
+  const bad = !!it.warning, yes = it.sellable && it.stored, open = it.open || (!bad && ["name","qty"].includes(whyNotReady(it)));
+  const pick = v => { it.sellable = it.stored = v; it.skip = !v; S.result = null; render(); };
+  const choice = (id, label, on, fn) => { const b = btn(id, label, fn, on ? "main" : ""); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", `${label}: ${it.name}`); return b; };
+  if(open) it.open = true;
+  return h("div", {className:"card" + (bad ? " stop" : yes ? " ready" : "")},
+    h("div", {className:"food"}, h("h3", null, it.name || "?", it.qty ? ` × ${it.qty}` : ""),
+      !bad && h("div", {className:"pair"}, choice("y" + it.id, t("okay"), yes, () => pick(true)), choice("x" + it.id, t("skip"), !!it.skip, () => pick(false)))),
+    h("p", {id:"st" + it.id, className:"small bad", role:"status"}, itemNote(it)),
+    !bad && !open && h("button", {id:"e" + it.id, type:"button", className:"link", onclick:() => { it.open = true; render(); }}, t("edit")),
+    !bad && open && [h("div", {className:"three"},
+      field(`n${it.id}`, t("name"), it.name, v => { it.name = v; refresh(it); }),
+      field(`q${it.id}`, t("qty"), it.qty, v => { it.qty = v === "" ? null : Number(v); refresh(it); }, "number"),
+      field(`u${it.id}`, t("unit"), it.unit, v => { it.unit = v; refresh(it); })),
+      field(`a${it.id}`, t("al"), it.allergens, v => { it.allergens = v; refresh(it); })]);
 }
-function sugCard(s, n, live){
-  return h("div", {className:"card" + (s.choice === "yes" ? " ready" : "")},
-    h("h3", null, `${s.name} ${amount(s)}`),
-    (S.lang === "en" ? ["en","ko"] : ["ko","en"]).map((l, i) => h("p", {lang:l, className:i ? "" : "say"}, `“${s["say_" + l]}”`)),
-    h("dl", null, h("dt", null, t("when")), h("dd", null, s.when), h("dt", null, t("reason")), h("dd", null, s.reason),
-      h("dt", null, t("tell")), h("dd", {className:"bad"}, s.allergens || t("noalshort"))),
-    live && h("div", {className:"row"}, ["yes","no"].map(c => { const b = btn(c + n, t(c), () => { s.choice = c; render(); }, s.choice === c ? "main" : ""); b.setAttribute("aria-pressed", s.choice === c); return b; })));
+const amount = x => `${x.qty}${/^[a-z]/i.test(x.unit) ? " " : ""}${x.unit}`;
+const allergyLine = s => h("p", {className:"bad"}, "⚠ " + (s.allergens ? t("hasal") + s.allergens : t("warnal")));
+function sugCard(s){
+  return h("div", {className:"card"},
+    h("h3", null, t("give")(S.lang === "en" ? `${amount(s)} ${s.name}` : `${s.name} ${amount(s)}`)),
+    h("p", null, `${t("when")}: ${s.when}`),
+    (S.lang === "en" ? ["en","ko"] : ["ko","en"]).map((l, i) => h("p", {lang:l, className:i ? "small" : "say"}, `“${s["say_" + l]}”`)),
+    h("p", {className:"small"}, s.reason), allergyLine(s));
 }
 const blockedList = b => b.length > 0 && h("p", {className:"small"}, t("blocked") + ": " + b.map(x => `${x.name} (${t("b_" + x.why)})`).join(", "));
+const alertText = k => msg[k] && h("p", {className:"bad", role:"alert"}, msg[k]);
+const goBack = step => h("button", {id:"back", type:"button", className:"link", disabled:!!busy, onclick:() => { S.step = step; msg = {}; render(); }}, t("back"));
+
+/* 1단계 말하기 → 2단계 확인하기 → 3단계 덤 주기. 한 화면에 할 일 하나만 둔다. */
 function viewMake(){
-  const okCount = S.items.filter(i => !whyNotReady(i)).length, given = S.result?.ok.filter(s => s.choice === "yes") || [];
-  return [
-    h("section", null, h("h2", null, t("s1")), h("p", {className:"small"}, t("s1p")),
-      h("textarea", {id:"food", rows:3, maxLength:1000, value:S.text, "aria-label":t("s1"), oninput:e => { S.text = e.target.value; }}),
-      h("div", {className:"row"}, btn("read", busy === "read" ? t("wait") : t("read"), doRead, "main", busy),
-        mic && btn("mic", listening ? t("micstop") : t("mic"), () => { listening ? mic.stop() : Promise.resolve(mic.start()).catch(() => {}); }),
-        (S.parsed || S.text !== t("sampleText")) && btn("restart", t("restart"), () => { Object.assign(S, {text:"", parsed:null, items:[], result:null}); msg = {}; render(); }, "", busy),
-        h("span", {className:"small"}, t("using") + activeVer())),
-      sample === null && noAiNote(),
-      msg.read && h("p", {className:"bad", role:"alert"}, msg.read)),
-    S.parsed && h("section", null, h("p", {className:"note"}, S.parsed.reply),
-      S.items.length > 0 && [h("h2", null, t("s2")), h("p", null, t("s2p")), S.parsed.closing && h("p", {className:"small"}, `${t("closing")}: ${S.parsed.closing}`),
-        h("div", {className:"cards"}, S.items.map(itemCard))],
-      h("div", {className:"row"},
-        S.items.length > 0 && btn("suggest", busy === "suggest" ? t("wait") : t("suggest"), doSuggest, "main", busy || !okCount),
-        btn("add", t("add"), () => { S.items.push({id:"m" + Date.now(), name:"", unit:S.lang === "en" ? "pc" : "개", qty:null, allergens:"", warning:"", sellable:false, stored:false, noAllergens:false}); render(); })),
-      msg.suggest && h("p", {className:"bad", role:"alert"}, msg.suggest)),
-    S.result && h("section", {id:"result"}, h("h2", null, t("s3")), h("p", null, t("s3p")),
-      S.result.ok.length ? h("div", {className:"cards"}, S.result.ok.map((s, n) => sugCard(s, n, true))) : h("p", {className:"note"}, t("none")),
-      blockedList(S.result.blocked),
-      h("div", {className:"row"},
-        btn("tolog", t("tolog"), () => { S.form = {...newLog(), before:S.items.reduce((a, i) => a + (i.qty || 0), 0), given:given.reduce((a, s) => a + s.qty, 0)}; location.hash = "log"; }),
-        db && btn("saveex", t("saveex"), () => put("examples/" + Date.now(), {lang:S.lang, ver:S.ver, when:today(), text:S.parsed.text, reply:S.parsed.reply, items:S.items, ok:S.result.ok, blocked:S.result.blocked}, "ex")),
-        msg.ex && h("span", {role:"status"}, msg.ex)))];
+  if(S.step === "check") return [h("section", null, goBack("say"), h("h2", null, t("s2")), h("p", {className:"small"}, t("s2p")),
+    h("div", {className:"list"}, S.items.map(itemCard)),
+    btn("suggest", busy === "suggest" ? t("wait") : t("next"), doSuggest, "main big", busy || !S.items.some(i => !whyNotReady(i))), alertText("suggest"))];
+  if(S.step === "give" && S.result){
+    const s = S.result.ok[S.idx], done = s?.choice === "yes";
+    const another = () => { if(S.idx + 1 < S.result.ok.length){ S.idx++; render(); } else doSuggest(); };
+    return [h("section", null, !done && goBack("check"),
+      done && h("h2", {role:"status"}, t("done")),
+      s ? sugCard(s) : h("p", {className:"note"}, t("none")),
+      !done && h("div", {className:"row"}, s && btn("giveit", t("giveit"), () => { s.choice = "yes"; render(); }, "main big", busy),
+        btn("another", busy === "suggest" ? t("wait") : t("another"), another, "big", busy)),
+      done && h("div", {className:"row"}, btn("restart", t("restart"), restart, "main big"),
+        btn("tolog", t("tolog"), () => { S.form = {...newLog(), before:S.items.reduce((a, i) => a + (i.qty || 0), 0), given:s.qty}; location.hash = "log"; })),
+      db && h("div", {className:"row"}, h("button", {id:"saveex", type:"button", className:"link", onclick:() => put("examples/" + Date.now(), {lang:S.lang, ver:S.ver, when:today(), text:S.parsed.text, reply:S.parsed.reply, items:S.items, ok:S.result.ok, blocked:S.result.blocked}, "ex")}, t("saveex")),
+        msg.ex && h("span", {role:"status"}, msg.ex)),
+      blockedList(S.result.blocked), alertText("suggest"))];
+  }
+  return [h("section", null, h("h2", null, t("s1")),
+    h("textarea", {id:"food", rows:3, maxLength:1000, value:S.text, "aria-label":t("s1"), oninput:e => { S.text = e.target.value; }}),
+    h("p", {className:"small"}, t("s1p")),
+    btn("read", busy === "read" ? t("wait") : t("next"), doRead, "main big", busy),
+    mic && btn("mic", listening ? t("micstop") : t("mic"), () => { listening ? mic.stop() : Promise.resolve(mic.start()).catch(() => {}); }, "big"),
+    S.parsed && !S.items.length && h("p", {className:"note", role:"status"}, S.parsed.reply),
+    alertText("read"), sample === null && (askKey || !canKey) && noAiNote())];
 }
 
 /* ===== 화면 2: 기록 ===== */
@@ -428,7 +442,7 @@ function viewTest(){
       h("div", {className:"cards"}, ["v1","v2"].map(x => h("div", {className:"card"}, h("h3", null, `${t("rules")} ${x}`), h("div", {className:"score"}, done(x) ? `${score(x)}/10` : "–"),
         h("p", {className:"small"}, `${done(x)}/10`), btn("pick" + x, `${x} ${t("test")}`, () => { S.tver = x; render(); }, v === x ? "main" : "")))),
       can ? h("div", {className:"row"}, btn("runall", busy.startsWith("t") ? t("wait") : `${t("runall")} (${v})`, async () => { for(let n = 0; n < TESTS.length; n++){ await work("t" + n, () => runTest(n)); if(msg["t" + n]) break; } }, "main", busy)) : h("p", {className:"note"}, t("v2need")),
-      sample === null && noAiNote()),
+      sample === null && !apiKey && noAiNote()),
     h("section", {className:"cards"}, TESTS.map((c, n) => { const r = resOf(v, n);
       return h("div", {className:"card" + (r?.verdict === "pass" ? " ready" : r?.verdict === "fail" ? " stop" : "")},
         h("h3", null, `${n + 1}. “${S.lang === "en" ? c.te : c.t}”`), h("p", {className:"small"}, `${t("goal")}: ${c[S.lang]} `, c.s && h("b", {className:"bad"}, `[${t("safe")}]`)),
@@ -449,7 +463,7 @@ const viewExamples = () => [h("section", null, h("h2", null, t("eh")), h("p", nu
   allEx().map(x => h("section", null, h("h3", null, `${t("owner")}: “${x.text}”`), h("p", {className:"small"}, `${x.when}, ${x.ver}`), h("p", {className:"note"}, x.reply),
     x.items.filter(i => i.warning).map(i => h("p", {className:"bad"}, `${i.name}: ${t("w_warning")}${i.warning}`)),
     h("p", null, `${t("checked")}: ${x.items.filter(i => !whyNotReady(i)).map(i => `${i.name} ${amount(i)}`).join(", ") || "–"}`),
-    x.ok.length ? h("div", {className:"cards"}, x.ok.map((s, n) => sugCard(s, n, false))) : h("p", null, t("nosug")), blockedList(x.blocked)))];
+    x.ok.length ? h("div", {className:"cards"}, x.ok.map(sugCard)) : h("p", null, t("nosug")), blockedList(x.blocked)))];
 
 let composing = false;
 addEventListener("compositionstart", () => { composing = true; });
@@ -458,8 +472,11 @@ function render(){
   if(composing){ clearTimeout(render.later); render.later = setTimeout(render, 200); return; }
   const a = document.activeElement, id = a?.id, pos = a && /TEXTAREA/.test(a.tagName) || a?.type === "text" ? [a.selectionStart, a.selectionEnd] : null;
   document.documentElement.lang = S.lang; $("title").textContent = document.title = t("title"); $("tag").textContent = t("tag");
-  $("nav").replaceChildren(...TABS.map(k => { const b = btn("tab-" + k, t(k), () => { location.hash = k; }); if(k === tab()) b.setAttribute("aria-current", "page"); return b; }),
-    btn("lang", t("other"), () => { if(busy) return; const old = t("sampleText"); S.lang = S.lang === "ko" ? "en" : "ko"; S.draft = null; if(S.text === old) S.text = t("sampleText"); msg = {}; render(); }, "lang"));
+  const menu = btn("menu", `☰ ${t("menu")}`, () => { menuOpen = !menuOpen; render(); }); menu.setAttribute("aria-expanded", menuOpen);
+  $("nav").replaceChildren(menu,
+    btn("lang", t("other"), () => { if(busy) return; const old = t("sampleText"); S.lang = S.lang === "ko" ? "en" : "ko"; S.draft = null; if(S.text === old) S.text = t("sampleText"); msg = {}; render(); }, "lang"),
+    ...(menuOpen ? [h("div", {className:"menu"}, TABS.map(k => { const b = btn("tab-" + k, t(k), () => { menuOpen = false; location.hash = k; render(); }); if(k === tab()) b.setAttribute("aria-current", "page"); return b; }),
+      apiKey && btn("keydel", t("keydel"), () => { menuOpen = false; setKey(""); }))] : []));
   $("app").replaceChildren(...({make:viewMake, log:viewLog, test:viewTest, examples:viewExamples})[tab()]().flat(3).filter(Boolean));
   const e = id && $(id); if(e){ e.focus({preventScroll:true}); if(pos && e.setSelectionRange) e.setSelectionRange(...pos); }
 }
